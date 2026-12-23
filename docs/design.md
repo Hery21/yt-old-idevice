@@ -1,10 +1,11 @@
 # Design
 
-**Status: fourth round, 2026-12-23. The user has not chosen yet. Do not build before they do.**
+**Status: fifth round, 2026-12-23. The user has not chosen yet. Do not build before they do.**
 
-The user saw a picture of the first round and found it too childish and feminine. They want it more masculine, with the
-retro technology of the TVA in "Loki" and of the 2025 "Fantastic Four" film. Take the mood of both, never their logos,
-characters or props. Pixel art and deadpan humour stay.
+First round, pastel objects: too childish and feminine. The user wants it more masculine, with the retro technology of the
+TVA in "Loki" and of the 2025 "Fantastic Four" film. By the TVA they mean **the TemPad: a black screen with orange line
+graphics, and a mascot like Miss Minutes**. Not the archive or the offices, as rounds two and four assumed. Take the mood,
+never the logos, characters or screens. Pixel art and deadpan humour stay.
 
 The user wants no stock iOS look anywhere: every bar, button, menu, list, pop-up and player control is ours, in their
 style, "Soft Pixel Nostalgia": 16/32-bit pixel art, soft Y2K colours, deadpan humour. Ordinary objects with tiny square
@@ -14,31 +15,31 @@ faces, so none here, and the present TV icon goes too.
 The second round decorated everything (wood, screws, dials): "too crowded". The third decorated nothing: "too plain".
 So: **one rich place per screen, the rest calm.**
 
-## Direction: After Hours
+## Direction: Orange Signal
 
-The night shift in an archive that nobody remembers founding, about 1970. Dark brown, cream and amber from the TVA side;
-powder blue and clean space-age shapes from the Fantastic Four side.
+The whole app is one retro display: black, with everything drawn in orange pixel lines. The richness comes from line
+diagrams, large numbers and a mascot, not from materials.
 
-Now being asked: how rich? Three strengths of the same screen.
+**Mascot:** our own, not a clock and not a screen with a face. Proposed: a single frame of film with sprocket holes down
+both sides, tiny square eyes, a flat mouth and a stiff posture. It announces things and is not excited by any of them.
 
-1. **Graphic:** 1970s stripes and blocks of colour, no scene.
-2. **One scene (recommended):** a pixel-art view of the archive at night across the top quarter. Below it, flat and calm.
-3. **Scene and keys:** as 2, with solid navigation keys and label plates that look pressable.
+Now being asked, three versions of the same screen:
 
-The scene is where the app has a life of its own: it changes from tab to tab, and the night clerk in it does little.
+1. **Pure signal:** thumbnails are orange and black too, and turn to full colour when touched.
+2. **Colour inside (recommended):** the interface is orange on black, the thumbnails keep their colours.
+3. **Two signals:** as 2, with powder blue for whatever is playing or new, from the Fantastic Four side.
 
 ## What stays calm
 
-- Everything below the rich place: flat background, two columns of large videos, no texture, screws, vents or dials.
-- Background, text, amber and powder blue. Thumbnails bring the rest.
-- While a video plays there is no scene at all.
+- Lines on black, not filled panels. One diagram and one mascot on a screen.
+- Two columns of large videos. While a video plays there is no mascot and no diagram.
 
 ## Rules for any concept
 
 - **Grid:** one art pixel is 2 x 2 points, which is 4 x 4 on the iPad 3's screen. The screen is 384 x 512 art pixels.
   Everything sits on that grid. Sprites are small PNGs enlarged with nearest neighbour.
-- **Colours:** ink `#2A211C`, walnut `#6B4530`, cream `#E9DCC0`, burnt orange `#C8642B`, amber `#E0A23A`, olive
-  `#6E7049`, petrol `#2F5D62`, powder blue `#8FB0BF`. No pink or lavender. Mostly dark or neutral, with one warm accent.
+- **Colours:** black `#0B0806`, orange `#F58220`, pale orange `#FFD9A8` for titles, dim orange `#A85A1C` for quiet text and
+  lines, deep brown `#2A1408` for the few filled areas. Perhaps powder blue `#8FB0BF` as a second signal.
 - **Shapes:** wide, plain rectangles with one stepped corner pixel.
 - **Depth:** only buttons have any: one darker step below. Pressed, they move down 1 pixel.
 - **Type:** a pixel font with Latin and Korean, free to include. Galmuri is the candidate: check its licence and which
