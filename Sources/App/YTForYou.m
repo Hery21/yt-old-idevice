@@ -55,8 +55,12 @@ void YTShowVideoMenu(YTVideo *video, UIView *view) {
     BOOL kept = [library isInWatchLater:video.videoID], followed = video.channelID && [library isSubscribedTo:video.channelID];
     NSMutableArray *options = [NSMutableArray arrayWithObject:kept ? @"Do not keep" : @"Keep"];
     if (video.channelID) [options addObject:followed ? @"Unfollow channel" : @"Follow channel"];
+    [options addObject:@"Open in Safari"];
     [YTDialog showInView:view title:video.channel ?: @"Video" options:options selected:NSNotFound choose:^(NSUInteger index) {
-        if (index == 0) {
+        if (index == options.count - 1) {
+            NSString *address = [@"https://www.youtube.com/watch?v=" stringByAppendingString:video.videoID];
+            [[UIApplication sharedApplication] openURL:[NSURL URLWithString:address]];
+        } else if (index == 0) {
             [library setVideo:video inWatchLater:!kept];
         } else {
             [library setSubscribed:!followed toChannel:video.channelID name:video.channel];

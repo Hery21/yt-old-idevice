@@ -18,7 +18,7 @@ void YTFillStepped(YTCanvas canvas, int x, int y, int width, int height, YTColor
 
 typedef enum {
     YTIconBack, YTIconSearch, YTIconSetup, YTIconKept, YTIconClose, YTIconPlay, YTIconPause, YTIconBackward,
-    YTIconForward, YTIconFullScreen, YTIconCount
+    YTIconForward, YTIconCount
 } YTIcon;
 
 int YTIconWidth(YTIcon icon);
@@ -40,6 +40,8 @@ void YTDrawRabbit(YTCanvas canvas, YTTheme theme, int x, int ground, YTPose pose
 
 /// Fills the canvas with the rooftop: sky, clouds, far roofs and the rabbit.
 void YTDrawRooftop(YTCanvas canvas, YTTheme theme, YTPose pose);
+/// A low bar with the rabbit looking over its lower edge at `x`.
+void YTDrawHeader(YTCanvas canvas, YTTheme theme, int x, YTPose pose);
 
 /// The seek bar's handle, the rabbit's head, around the point `x`, `y`. It is 13 wide and reaches 11 up and 6 down.
 void YTDrawHandle(YTCanvas canvas, YTTheme theme, int x, int y, BOOL asleep);

@@ -25,7 +25,7 @@ static const NSTimeInterval ForYouLifetime = 30 * 60;
 @property (nonatomic, strong) NSDate *forYouDate;
 /// Counts the times For you was asked for, so that a late answer to an earlier one is ignored.
 @property (nonatomic) NSUInteger forYouNumber;
-@property (nonatomic, strong) YTPixelView *rooftop;
+@property (nonatomic, strong) YTPixelView *header;
 @property (nonatomic, strong) YTKey *backKey, *searchKey, *keptKey, *setupKey;
 @property (nonatomic, strong) YTLabel *titleLabel;
 @property (nonatomic, strong) YTPixelView *searchBox;
@@ -41,9 +41,9 @@ static const NSTimeInterval ForYouLifetime = 30 * 60;
     self.view.backgroundColor = YTUIColor(theme.background);
     __weak typeof(self) weakSelf = self;
 
-    self.rooftop = [[YTPixelView alloc] init];
-    self.rooftop.userInteractionEnabled = NO;
-    self.rooftop.draw = ^(YTCanvas canvas) { YTDrawRooftop(canvas, theme, weakSelf.pose); };
+    self.header = [[YTPixelView alloc] init];
+    self.header.userInteractionEnabled = NO;
+    self.header.draw = ^(YTCanvas canvas) { YTDrawHeader(canvas, theme, 100, weakSelf.pose); };
     self.backKey = [YTKey keyWithIcon:YTIconBack name:@"Back" target:self action:@selector(showForYou)];
     self.searchKey = [YTKey keyWithIcon:YTIconSearch name:@"Search" target:self action:@selector(startSearch)];
     self.keptKey = [YTKey keyWithIcon:YTIconKept name:@"Kept videos" target:self action:@selector(showKept)];
@@ -74,10 +74,10 @@ static const NSTimeInterval ForYouLifetime = 30 * 60;
     self.grid.hold = ^(YTVideo *video) { YTShowVideoMenu(video, weakSelf.view); };
     self.grid.poseDidChange = ^(YTPose pose) {
         weakSelf.pose = pose;
-        [weakSelf.rooftop redraw];
+        [weakSelf.header redraw];
     };
 
-    for (UIView *view in @[ self.rooftop, self.grid, self.backKey, self.titleLabel, self.searchBox, self.searchKey, self.keptKey, self.setupKey ]) {
+    for (UIView *view in @[ self.header, self.grid, self.backKey, self.titleLabel, self.searchBox, self.searchKey, self.keptKey, self.setupKey ]) {
         [self.view addSubview:view];
     }
     [self setMode:YTHomeForYou];
@@ -86,8 +86,9 @@ static const NSTimeInterval ForYouLifetime = 30 * 60;
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
     CGFloat width = YTArtPixels(self.view.bounds.size.width), height = YTArtPixels(self.view.bounds.size.height);
-    CGFloat roof = 82, y = roof + 5, left = self.mode == YTHomeForYou ? 16 : 50;
-    self.rooftop.frame = YTArtRect(0, 0, width, roof);
+    // The top 10 are behind the status bar.
+    CGFloat y = 13, left = self.mode == YTHomeForYou ? 16 : 50;
+    self.header.frame = YTArtRect(0, 0, width, 40);
     self.backKey.frame = YTArtRect(16, y, 28, 20);
     self.titleLabel.frame = YTArtRect(left, y, 150, 18);
     self.setupKey.frame = YTArtRect(width - 16 - 32, y, 32, 20);
@@ -95,7 +96,7 @@ static const NSTimeInterval ForYouLifetime = 30 * 60;
     self.searchKey.frame = YTArtRect(width - 92 - 32, y, 32, 20);
     self.searchBox.frame = YTArtRect(left, y, width - 130 - left, 20);
     self.searchField.frame = CGRectInset(self.searchBox.bounds, YTPoints(6), YTPoints(1));
-    self.grid.frame = YTArtRect(0, y + 25, width, height - y - 25);
+    self.grid.frame = YTArtRect(0, 44, width, height - 44);
 }
 
 - (UIStatusBarStyle)preferredStatusBarStyle {

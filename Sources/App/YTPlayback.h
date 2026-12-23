@@ -1,48 +1,44 @@
-#import <AVFoundation/AVFoundation.h>
+#import <UIKit/UIKit.h>
 
-@class YTCaptionTrack, YTPlayback, YTVideo;
+@class YTPlayback, YTVideo;
 
 @protocol YTPlaybackDelegate <NSObject>
-/// The video's details, qualities or subtitles have become known.
+/// The video's title or channel has become known.
 - (void)playbackDidLoad:(YTPlayback *)playback;
 /// The position or the state has changed. Often called.
 - (void)playbackDidChange:(YTPlayback *)playback;
-- (void)playback:(YTPlayback *)playback didFailWithError:(NSError *)error;
-- (void)playbackDidEnd:(YTPlayback *)playback;
-/// `text` is nil when no subtitle is to be shown.
-- (void)playback:(YTPlayback *)playback showSubtitle:(NSString *)text;
 - (void)playback:(YTPlayback *)playback log:(NSString *)line;
 @end
 
-/// Plays one video, from where it was left. It keeps the position in the history, shows the video on the
-/// lock screen, skips sponsors if the user wants that, and gets new streams if the old ones stop working.
+/// Plays one video in YouTube's embedded player, from where it was left. It keeps the position in the history,
+/// and skips sponsors if the user wants that.
 @interface YTPlayback : NSObject
 
 - (instancetype)initWithVideo:(YTVideo *)video delegate:(id<YTPlaybackDelegate>)delegate;
 
-@property (nonatomic, strong, readonly) AVPlayer *player;
+/// The player. YouTube does not allow anything to cover it while it plays.
+@property (nonatomic, strong, readonly) UIView *view;
 /// Details that were missing are filled in when the video has loaded.
 @property (nonatomic, strong, readonly) YTVideo *video;
 
-@property (nonatomic, copy, readonly) NSArray<NSNumber *> *qualities;
-/// One of `qualities`, or 0 for automatic.
-@property (nonatomic) NSInteger quality;
+/// NO if the player did not answer to our controls, and shows its own instead.
+@property (nonatomic, readonly) BOOL usesOurControls;
 @property (nonatomic) float speed;
+/// Changing it loads the video again, in the same place.
+@property (nonatomic) BOOL subtitles;
 @property (nonatomic, readonly) double position;
-/// Not a number for live video, or before the video is ready.
+/// 0 for live video, or before it is known.
 @property (nonatomic, readonly) double duration;
 @property (nonatomic, readonly, getter=isPlaying) BOOL playing;
-/// Loading, or out of data while playing.
-@property (nonatomic, readonly, getter=isWaiting) BOOL waiting;
-@property (nonatomic, copy, readonly) NSArray<YTCaptionTrack *> *captionTracks;
-/// Nil for no subtitles.
-@property (nonatomic, strong) YTCaptionTrack *captionTrack;
+/// There is no player to see yet.
+@property (nonatomic, readonly, getter=isLoading) BOOL loading;
+/// Why the video does not play, or nil.
+@property (nonatomic, copy, readonly) NSString *failure;
 
 - (void)start;
 /// At the end of the video, playing starts it again. After a failure it tries again.
 - (void)togglePlaying;
 - (void)seekTo:(double)position;
-/// Has to be called before the last reference is dropped.
 - (void)stop;
 
 @end

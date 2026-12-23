@@ -42,7 +42,6 @@ static const char *const Icons[YTIconCount][13] = {
     [YTIconPause] = { "###..###", "###..###", "###..###", "###..###", "###..###", "###..###", "###..###", "###..###" },
     [YTIconBackward] = { "..#.....", ".##.....", "#######.", ".##....#", "..#....#", ".......#", ".######." },
     [YTIconForward] = { ".....#..", ".....##.", ".#######", "#....##.", "#....#..", "#.......", ".######." },
-    [YTIconFullScreen] = { "###..###", "#......#", "#......#", "........", "........", "#......#", "#......#", "###..###" },
 };
 
 int YTIconWidth(YTIcon icon) {
@@ -182,4 +181,12 @@ void YTDrawRooftop(YTCanvas canvas, YTTheme theme, YTPose pose) {
     YTFill(canvas, width - 36, base - 7, 36, 7, theme.farRoofs);
     YTFill(canvas, 0, base, width, 4, theme.line);
     YTDrawRabbit(canvas, theme, width * 56 / 100, base, pose);
+}
+
+void YTDrawHeader(YTCanvas canvas, YTTheme theme, int x, YTPose pose) {
+    int width = canvas.width, height = canvas.height;
+    YTFill(canvas, 0, 0, width, height, theme.bar);
+    // Only the ears and eyes look over the edge.
+    YTDrawRabbit(canvas, theme, x, height + 18, pose);
+    YTFill(canvas, 0, height - 1, width, 1, theme.line);
 }

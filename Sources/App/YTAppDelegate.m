@@ -1,15 +1,13 @@
 #import "YTAppDelegate.h"
 
-#import <AVFoundation/AVFoundation.h>
-
 #import "YTHomeViewController.h"
 #import "YTInnerTube.h"
 #import "YTSettings.h"
 #import "YTVideo.h"
 #import "YTVideoID.h"
 
-/// Can be replaced over USB if YouTube stops accepting the built-in clients. See the README.
-static NSString *const ClientsPath = @"/var/mobile/Media/OldTube/clients.json";
+/// Can be put there over USB if YouTube stops accepting the built-in client. See the README.
+static NSString *const ClientPath = @"/var/mobile/Media/OldTube/client.json";
 
 /// Shows no bar of its own, and leaves the status bar to its screens.
 @interface YTNavigationController : UINavigationController
@@ -30,11 +28,8 @@ static NSString *const ClientsPath = @"/var/mobile/Media/OldTube/clients.json";
 @implementation YTAppDelegate
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    // Goes on in the background, and plays sound even when the iPad is set to silent.
-    [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryPlayback error:NULL];
-
-    NSData *clients = [NSData dataWithContentsOfFile:ClientsPath];
-    if (clients) NSLog(@"OT clients.json is %@", YTUseClients(clients) ? @"in use" : @"unusable, so it is ignored");
+    NSData *client = [NSData dataWithContentsOfFile:ClientPath];
+    if (client) NSLog(@"OT client.json is %@", YTUseClient(client) ? @"in use" : @"unusable, so it is ignored");
 
     self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
     [self makeScreens];

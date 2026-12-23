@@ -9,7 +9,7 @@ include $(THEOS)/makefiles/common.mk
 
 APPLICATION_NAME = OldTube
 OldTube_FILES = $(wildcard Sources/Core/*.m Sources/App/*.m)
-OldTube_FRAMEWORKS = AVFoundation CFNetwork CoreGraphics CoreMedia MediaPlayer QuartzCore UIKit WebKit
+OldTube_FRAMEWORKS = CFNetwork CoreGraphics QuartzCore UIKit WebKit
 # Newer clang versions cannot build the iOS 9.3 SDK's modules.
 OldTube_USE_MODULES = 0
 OldTube_CFLAGS = -fobjc-arc -ISources/Core -Wall -Wextra -Werror -Wno-unused-parameter

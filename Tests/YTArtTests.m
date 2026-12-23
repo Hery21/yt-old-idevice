@@ -55,6 +55,7 @@ static void DrawingStaysInsideTheCanvas(void) {
     YTAssert(At(canvas, 0, 0) == 0x123456 && At(canvas, 3, 3) == 0x123456);
     for (int pose = YTPoseIdle; pose <= YTPoseFailed; pose++) YTDrawRabbit(canvas, YTThemeWithID(0), -20, 20, pose);
     YTDrawRooftop(canvas, YTThemeWithID(0), YTPoseIdle);
+    YTDrawHeader(canvas, YTThemeWithID(0), 0, YTPoseIdle);
     YTDrawKey(canvas, YTThemeWithID(0), 0, NO);
     YTDrawPanel(canvas, YTThemeWithID(0), 20);
     YTDrawSwitch(canvas, YTThemeWithID(0), YES);
@@ -99,7 +100,19 @@ static void PosesDiffer(void) {
     YTAssert([pictures count] == 4);
 }
 
+static void TheHeaderIsReadable(void) {
+    for (int i = 0; i < YTThemeCount; i++) {
+        YTTheme theme = YTThemeWithID(i);
+        YTCanvas canvas = YTCanvasMake(384, 38);
+        YTDrawHeader(canvas, theme, 100, YTPoseIdle);
+        // The title is written at the left, straight on the sky.
+        for (int y = 0; y < 34; y++) YTAssert(Contrast(theme.text, At(canvas, 20, y)) >= 4.5);
+        YTCanvasFree(canvas);
+    }
+}
+
 void YTRunArtTests(void) {
+    TheHeaderIsReadable();
     EveryThemeIsReadable();
     UnknownThemesGiveTheFirst();
     DrawingStaysInsideTheCanvas();
