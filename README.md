@@ -38,7 +38,7 @@ make -C Tests
 Needs AppSync Unified on the iPad and libimobiledevice on the PC. Connect the iPad over USB:
 
 ```bash
-ideviceinstaller install packages/io.github.hery21.oldtube_0.2.0.ipa
+ideviceinstaller install packages/io.github.hery21.oldtube_0.3.0.ipa
 ```
 
 ## Layout
