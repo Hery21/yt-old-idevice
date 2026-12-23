@@ -1,6 +1,6 @@
 # Design
 
-**Status: three mock-ups shown on 2026-12-23. The user has not chosen yet. Do not build before they do.**
+**Status: purple mock-ups of the smaller app shown on 2026-12-23. The user has not approved them yet. Do not build before they do.**
 
 The user wants no stock iOS look anywhere: every bar, button, menu, list, pop-up and player control is ours, in their
 style, "Soft Pixel Nostalgia": 16/32-bit pixel art (40%), dreamy Y2K (30%), deadpan personality (20%), modern refinement
@@ -15,28 +15,44 @@ style, "Soft Pixel Nostalgia": 16/32-bit pixel art (40%), dreamy Y2K (30%), dead
 | Flat colour, type and one small object | Too plain |
 | A 1970s archive, then an orange and black display | Scrapped |
 | Four worlds with a scene, character, speech, windows and menus on each screen | Too much stuff; orange as the accent, not purple |
+| Three simpler screens with orange | Back to purple, and a smaller app |
 
 So: grown-up proportions, blue, mint, cream and plum before pink; one illustrated part on each screen, clear and simple
 around it.
 
-## Mock-ups
+## The app the user wants now
 
-![Three directions](mockups/three-directions.png)
+One screen of recommended videos, one screen to watch, our own player, sign-in, and themes. No tabs.
 
-Drawn on the real grid, with the real font. The photos are stand-ins. All three share one layout: one illustrated strip
-on top, one large and two smaller videos, four tabs. Only the strip and the colours differ.
+![Mock-ups](mockups/purple.png)
 
-1. **Block 7 (recommended).** The rooftop of an apartment block at dusk, with a water tank that watches. The videos are
-   the floors below it. The sky could follow the time of day.
-2. **Save Point.** A game's dialogue box: a shopkeeper and one dry line.
-3. **Sunday.** A bright, slow landscape from an old desktop. The character is the cursor.
+- **Home, "For you":** a rooftop strip with the water tank on top, then two columns of videos. Two keys: search and setup.
+- **Watch:** the player with its controls below the picture, title, Keep, and the next videos.
+- **Player:** a chunky seek bar whose knob has two eyes (closed when paused), pause, 10 seconds back and on, quality,
+  speed, full screen. In full screen the controls hide by themselves.
+- **Setup,** a pop-up: theme (Night, Day, Mint), account, clear history.
+- **Sign in:** a code to type at google.com/device.
+
+Channels, playlists, watch later and subtitles already work in the code. Where they go in the smaller app is open.
+
+### Open: what signing in can do
+
+YouTube's official API has no recommendations. So there are two separate parts:
+
+1. **Recommendations without an account:** the app builds "For you" from the history, with videos related to what was
+   watched, and new ones from subscribed channels. Everything stays on the iPad.
+2. **Official sign-in** (Google's device code, with an OAuth client that the user registers): brings the user's
+   subscriptions, playlists and liked videos. Not YouTube's own recommendations.
+
+Copying browser cookies or borrowing another app's OAuth client could show YouTube's own list, but the first hands over
+the whole Google account and the second breaks our clean-room rule. Not proposed.
 
 ## Rules for any concept
 
 - **Grid:** one art pixel is 2 x 2 points, which is 4 x 4 on the iPad 3's screen. The screen is 384 x 512 art pixels.
   Everything sits on that grid. Sprites are small PNGs enlarged with nearest neighbour.
-- **Colours:** ink `#171C2B`, navy `#232C42`, cream `#F3E7D0`, blue `#7FA0C4`, mint `#A5D3C0`, orange `#E8823A`. No purple.
-  In the interface, orange is only for what is active or in progress.
+- **Colours, Night:** background `#1E1733`, bars `#2A2047`, keys `#3B2D63`, text `#F1E9DA`, quiet text `#A396C9`, accent
+  `#B79DF2`. **Day:** `#EFE8F7`, `#DCD0F0`, `#C6B4E8`, `#2A1F4A`, `#6A5A94`, `#6B4FB8`. **Mint:** to be drawn.
 - **Shapes:** wide, plain rectangles with one stepped corner pixel.
 - **Depth:** only buttons have any: one darker step below. Pressed, they move down 1 pixel.
 - **Type:** Galmuri, a pixel font with Latin and Korean, under the SIL Open Font License 1.1. Galmuri11 Bold for titles,
