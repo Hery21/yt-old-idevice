@@ -4,9 +4,10 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 ## Now (2026-12-23)
 
-**M1, version 0.2.0: built and tested on Linux, never run on the iPad.** The user could not test yet.
+**Version 0.3.0. M1 and M2 are written; nothing has run on the iPad yet.** The core is tested on Linux. The screens are
+only known to compile, so expect layout fixes on the first run.
 
-**Next step:** go on with the open tasks in the plan. The user chose on 2026-12-23 to develop before testing. As soon
+**Next step:** M3, then M4 and so on. The user chose on 2026-12-23 to develop before testing. As soon
 as the iPad is at hand, do the M1 iPad tasks first: checklist, ten videos, then the gate.
 
 ### Ten-video test
@@ -28,7 +29,10 @@ Play each for at least 3 minutes. Choose real videos when testing and fill this 
 
 ## How the app works
 
-`YTPlayerViewController` asks `YTStreamLoader` for a video. The loader:
+`YTSearchViewController` is the first screen. It sends `YTSearchRequest`, and `YTVideoPageFromReply` finds the videos in
+the reply; scrolling asks for the next page. A pasted link opens its video directly.
+
+`YTWatchViewController` asks `YTStreamLoader` for a video. The loader:
 
 1. gets an anonymous visitor ID, then asks InnerTube's `player` as the `VISIONOS` client (`YTInnerTube`);
 2. downloads the HLS master playlist from the reply and removes what the iPad cannot play (`YTMasterPlaylist`);
@@ -76,6 +80,10 @@ continue planning. If a tool call is blocked for this reason, do not work around
 
 ## Lessons
 
+- Search uses the mobile site's client (`MWEB`), whose lists are made of `videoWithContextRenderer`. The desktop client
+  (`WEB`) was refused from the cloud as automated traffic, so avoid live requests there. The parser was checked once
+  against a real reply; the client version in the code is newer than the one used for that.
+- "programming" has 11 letters, like a video ID: only links are taken as videos, never bare words.
 - The first bot-check refusals came from requests without a visitor ID.
 - The cloud environment cannot reach `googlevideo.com`, so streams can only be tested at home.
 - Theos turns on Clang modules by default; clang 18 cannot build the iOS 9.3 SDK's modules, so they are off.
@@ -85,4 +93,5 @@ continue planning. If a tool call is blocked for this reason, do not work around
 ## Sessions
 
 - **2026-12-23** (cloud): analysed the IPAs and ytm-rs, built 0.1.0 test-first, moved to Theos, wrote this plan, then 0.2.0
-  with a link field and a log readable over USB.
+  with a link field and a log readable over USB. The user chose to
+  develop before testing; built M2 (0.3.0): search, thumbnails, watch screen, icon.

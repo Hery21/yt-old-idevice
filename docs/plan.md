@@ -45,13 +45,13 @@ We will not try to forge PoTokens or run YouTube's anti-bot code.
 
 **Done when:** the user finds a video by typing, taps it and watches it, in both orientations.
 
-- [ ] Core: search request, and results (ID, title, channel, length, thumbnail) from a saved reply
-- [ ] Core: the next page of results
-- [ ] App: search screen with a results list; messages for loading, no results, offline and refused
-- [ ] App: thumbnails, decoded off the main thread, in a size-limited cache
-- [ ] App: watch screen: video on top, title and channel below, full screen in landscape
-- [ ] App: move the log behind a hidden switch
-- [ ] App icon and launch screen
+- [x] Core: search request, and results (ID, title, channel, length, thumbnail) from a saved reply
+- [x] Core: the next page of results
+- [x] App: search screen with a results list; messages for loading, no results, offline and refused
+- [x] App: thumbnails, decoded off the main thread, in a size-limited cache
+- [x] App: watch screen: video on top, title and channel below, full screen in landscape
+- [x] App: move the log behind a button
+- [x] App icon. No launch screen: it needs Xcode's tools, and black until the app is up is acceptable
 - [ ] **(iPad)** Checklist
 
 ## M3: A good player
