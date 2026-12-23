@@ -11,8 +11,9 @@ walked.
 **The gate is decided against the present source:** we do not disguise requests until the check lets them through. Two
 tests by the user decide what replaces it, both with an ordinary video:
 
-1. On the iPad, in Safari: does `https://www.youtube.com/embed/<id>` play? Then YouTube's own embedded player inside
-   the app is possible, which is the way YouTube permits.
+1. Version 0.5.1: when a video is refused, YouTube's own embedded player takes its place. Does it play on iOS 9? It is
+   the way YouTube permits. (Opening an `/embed/` address directly in Safari gives error 153 on any device, because
+   the player wants to know who embeds it. The app says so with its bundle ID, as YouTube asks.)
 2. On the Ubuntu PC: does `yt-dlp` get the video? Then route B is possible.
 
 ### Written without seeing it work

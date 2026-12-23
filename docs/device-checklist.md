@@ -10,6 +10,7 @@ Before starting: Carbon active since the last reboot, Wi-Fi on.
 - ✓ `ideviceinstaller install` succeeds and the app opens (2026-12-23, 0.5.0)
 - ✗ Search for something and tap a video: picture **and** sound (2026-12-23: every video is refused, "LOGIN_REQUIRED: Sign in to
   confirm you're not a bot")
+- ☐ 0.5.1: when a video is refused, YouTube's own player appears in its place, and plays
 - ☐ It plays past 3 minutes
 
 If this fails, turn on "Show the log" in Setup, open the video again and read what it says. The rest can wait.
