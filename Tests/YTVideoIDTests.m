@@ -3,11 +3,6 @@
 
 static NSString *const ID = @"a_z-KE1bpKQ";
 
-static void AcceptsABareID(void) {
-    YTAssertEqual(YTVideoIDFromText(ID), ID);
-    YTAssertEqual(YTVideoIDFromText(@"  a_z-KE1bpKQ\n"), ID);
-}
-
 static void FindsTheIDInEveryKindOfLink(void) {
     NSArray *links = @[
         @"https://www.youtube.com/watch?v=a_z-KE1bpKQ",
@@ -26,7 +21,7 @@ static void FindsTheIDInEveryKindOfLink(void) {
 
 static void RejectsEverythingElse(void) {
     NSArray *texts = @[
-        @"", @"big buck bunny", @"tooShort", @"a_z-KE1bpKQx", @"https://www.youtube.com/",
+        @"", @"big buck bunny", @"programming", @"a_z-KE1bpKQ", @"https://www.youtube.com/",
         @"https://youtu.be/tooShort", @"https://youtu.be/a_z-KE1bpKQx",
         @"https://example.com/watch?v=a_z-KE1bpKQ", @"https://www.youtube.com/playlist?list=a_z-KE1bpKQ",
     ];
@@ -35,7 +30,6 @@ static void RejectsEverythingElse(void) {
 }
 
 void YTRunVideoIDTests(void) {
-    AcceptsABareID();
     FindsTheIDInEveryKindOfLink();
     RejectsEverythingElse();
 }
