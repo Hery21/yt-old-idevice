@@ -2,8 +2,9 @@
 
 The goal: search YouTube on the iPad 3 and watch in up to 1080p, as smoothly as the hardware allows.
 
-`[x]` done, `[ ]` to do. Work from top to bottom. Tasks marked **(iPad)** need the device. Tasks after the M1 gate
-may change with its result.
+`[x]` done, `[ ]` to do. Tasks marked **(iPad)** need the device. Development goes on before the iPad tests, because
+only the source of the stream (`YTStreamLoader`) depends on them. Keep it that way: no other class may know where a
+stream comes from.
 
 ## M0: Foundations (done)
 
@@ -27,11 +28,11 @@ may change with its result.
 - [ ] **(iPad)** Try 10 ordinary videos for at least 3 minutes each: popular, small channel, music, 60 fps, long,
   "made for kids", dubbed, live. Record each result in the handoff
 
-### Gate: decide with the user before M2
+### Gate: decide with the user once the iPad can be tested
 
 | Result | Then |
 |---|---|
-| At least 8 of 10 play past 3 minutes | Go on to M2 |
+| At least 8 of 10 play past 3 minutes | Keep the source |
 | AVPlayer rejects the playlist itself | Fix in M1: serve the media playlists through our loader too, as YouTube 10.20 can |
 | No playlist, or refused partway, for most videos | Switch the source to **route B**; the app itself stays |
 

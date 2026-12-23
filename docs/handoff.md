@@ -6,9 +6,8 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 **M1, version 0.2.0: built and tested on Linux, never run on the iPad.** The user could not test yet.
 
-**Next step: only the iPad tasks of M1 are left.** Install 0.2.0, walk the checklist, paste ten videos, write the results
-below, then decide the gate with the user. Do not start M2 before the gate, because its result decides where the
-streams come from.
+**Next step:** go on with the open tasks in the plan. The user chose on 2026-12-23 to develop before testing. As soon
+as the iPad is at hand, do the M1 iPad tasks first: checklist, ten videos, then the gate.
 
 ### Ten-video test
 
