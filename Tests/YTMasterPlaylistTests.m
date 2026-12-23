@@ -32,6 +32,11 @@ static void DropsCodecsWithoutHardwareDecoding(void) {
     YTAssertEqual(YTFilteredMasterPlaylist(playlist, 1080), Playlist(@[ h264 ]));
 }
 
+static void DropsVariantsThatDoNotNameTheirCodecs(void) {
+    NSString *playlist = [Header stringByAppendingString:@"#EXT-X-STREAM-INF:BANDWIDTH=1000,RESOLUTION=1280x720\nhttps://m.test/unknown\n"];
+    YTAssertEqual(YTFilteredMasterPlaylist(playlist, 1080), nil);
+}
+
 static void DropsVariantsTallerThanTheLimit(void) {
     NSString *p720 = Variant(@"avc1.4D401F,mp4a.40.2", @"1280x720", 30, @"720");
     NSString *playlist = Playlist(@[ p720, Variant(@"avc1.640028,mp4a.40.2", @"1920x1080", 30, @"1080") ]);
@@ -64,6 +69,7 @@ static void ReturnsNilWhenNothingIsPlayable(void) {
 void YTRunMasterPlaylistTests(void) {
     KeepsPlayableVariantsAndOtherLinesUnchanged();
     DropsCodecsWithoutHardwareDecoding();
+    DropsVariantsThatDoNotNameTheirCodecs();
     DropsVariantsTallerThanTheLimit();
     MeasuresPortraitVideoByItsShortSide();
     AllowsHighFrameRatesOnlyUpTo720p();

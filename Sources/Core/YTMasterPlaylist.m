@@ -12,7 +12,9 @@ static NSString *Attribute(NSString *line, NSString *name) {
 }
 
 static BOOL IsPlayable(NSString *variant, NSInteger maxHeight) {
-    for (NSString *codec in [Attribute(variant, @"CODECS") componentsSeparatedByString:@","]) {
+    NSArray *codecs = [Attribute(variant, @"CODECS") componentsSeparatedByString:@","];
+    if ([codecs count] == 0) return NO;
+    for (NSString *codec in codecs) {
         if (![codec hasPrefix:@"avc1."] && ![codec hasPrefix:@"mp4a."]) return NO;
     }
     NSArray *size = [Attribute(variant, @"RESOLUTION") componentsSeparatedByString:@"x"];
