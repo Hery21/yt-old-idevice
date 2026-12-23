@@ -21,7 +21,7 @@ at any time.
 Needs AppSync Unified on the iPad and libimobiledevice on the PC. Connect the iPad over USB:
 
 ```bash
-ideviceinstaller install packages/io.github.hery21.oldtube_0.5.0.ipa
+ideviceinstaller install packages/io.github.hery21.oldtube_0.5.1.ipa
 ```
 
 ## Use

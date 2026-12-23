@@ -1,5 +1,6 @@
 #import "YTWatchViewController.h"
 
+#import "YTEmbedView.h"
 #import "YTForYou.h"
 #import "YTInnerTube.h"
 #import "YTKey.h"
@@ -22,6 +23,8 @@ static const NSTimeInterval BarTime = 4;
 @property (nonatomic, strong) UIView *topBar;
 @property (nonatomic, strong) YTKey *backKey;
 @property (nonatomic, strong) YTPictureView *pictureView;
+/// Over the picture if YouTube refused the video to our own player, or else nil.
+@property (nonatomic, strong) YTEmbedView *embedView;
 /// One in the user's theme for portrait, and a dark one for full screen.
 @property (nonatomic, strong) YTPlayerControls *controls, *fullScreenControls;
 @property (nonatomic, strong) YTLabel *titleLabel, *detailsLabel, *nextLabel;
@@ -107,6 +110,14 @@ static const NSTimeInterval BarTime = 4;
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
+    [self layOut];
+    // YouTube's player brings its own controls.
+    self.embedView.frame = self.pictureView.frame;
+    self.controls.hidden = self.embedView != nil;
+    if (self.embedView) self.fullScreenControls.hidden = YES;
+}
+
+- (void)layOut {
     CGFloat width = YTArtPixels(self.view.bounds.size.width), height = YTArtPixels(self.view.bounds.size.height);
     CGFloat barHeight = [YTPlayerControls height];
     BOOL fullScreen = [self isFullScreen];
@@ -157,6 +168,8 @@ static const NSTimeInterval BarTime = 4;
     [NSObject cancelPreviousPerformRequestsWithTarget:self];
     [self.playback stop];
     self.playback = nil;
+    [self.embedView removeFromSuperview];
+    self.embedView = nil;
 }
 
 - (UIStatusBarStyle)preferredStatusBarStyle {
@@ -216,6 +229,7 @@ static const NSTimeInterval BarTime = 4;
 }
 
 - (void)hideBar {
+    if (self.embedView) return; // The back key stays, because a tap would not reach us.
     self.barIsHidden = YES;
     [self.view setNeedsLayout];
 }
@@ -224,6 +238,8 @@ static const NSTimeInterval BarTime = 4;
 
 - (void)playVideo:(YTVideo *)video {
     [self.playback stop];
+    [self.embedView removeFromSuperview];
+    self.embedView = nil;
     self.video = video;
     self.failure = nil;
     self.logView.text = nil;
@@ -268,6 +284,16 @@ static const NSTimeInterval BarTime = 4;
 - (void)playback:(YTPlayback *)playback didFailWithError:(NSError *)error {
     self.failure = error.localizedDescription ?: @"No reason given.";
     [self playbackDidChange:playback];
+    if (self.embedView) return;
+    self.embedView = [[YTEmbedView alloc] init];
+    __weak typeof(self) weakSelf = self;
+    self.embedView.log = ^(NSString *line) {
+        NSLog(@"OT %@", line);
+        if (weakSelf.playback) [weakSelf playback:weakSelf.playback log:line];
+    };
+    [self.view insertSubview:self.embedView aboveSubview:self.pictureView];
+    [self.embedView loadVideo:self.video.videoID at:playback.position];
+    [self keepBar];
 }
 
 - (void)playbackDidEnd:(YTPlayback *)playback {
