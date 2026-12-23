@@ -153,10 +153,11 @@ static NSString *Describe(NSError *error) {
         if (weakLoader == weakSelf.loader) [weakSelf log:line];
     };
     self.loader = loader;
-    [loader loadVideo:self.video.videoID maxHeight:maxHeight completion:^(AVURLAsset *asset, NSError *error) {
+    [loader loadVideo:self.video.videoID completion:^(YTPlayerInfo *info, NSError *error) {
         if (!weakLoader || weakLoader != weakSelf.loader) return;
-        if (!asset) return [weakSelf log:[NSString stringWithFormat:@"FAILED: %@", Describe(error)]];
-        [player replaceCurrentItemWithPlayerItem:[AVPlayerItem playerItemWithAsset:asset]];
+        if (!info) return [weakSelf log:[NSString stringWithFormat:@"FAILED: %@", Describe(error)]];
+        NSInteger quality = [weakLoader.qualities containsObject:@(maxHeight)] ? maxHeight : 0;
+        [player replaceCurrentItemWithPlayerItem:[AVPlayerItem playerItemWithAsset:[weakLoader assetWithQuality:quality]]];
         [player play];
     }];
 }

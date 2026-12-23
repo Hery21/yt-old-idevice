@@ -1,5 +1,7 @@
 #import "YTInnerTube.h"
 
+#import "YTJSON.h"
+
 NSString *const YTInnerTubeErrorDomain = @"YTInnerTubeErrorDomain";
 
 // Keep both clients in step with yt-dlp (yt_dlp/extractor/youtube/_base.py).
@@ -64,36 +66,11 @@ NSURLRequest *YTPlayerRequest(NSString *videoID, NSString *visitorData) {
     });
 }
 
-/// The string at `parent.child` in a JSON object. Nil if anything on the way has another type.
-static NSString *StringAt(NSData *json, NSString *parent, NSString *child) {
-    id value = [json length] ? [NSJSONSerialization JSONObjectWithData:json options:0 error:NULL] : nil;
-    for (NSString *key in @[ parent, child ]) {
-        value = [value isKindOfClass:[NSDictionary class]] ? [value objectForKey:key] : nil;
-    }
-    return [value isKindOfClass:[NSString class]] ? value : nil;
-}
-
-static void SetError(NSError **error, NSString *description) {
-    if (!error) return;
-    *error = [NSError errorWithDomain:YTInnerTubeErrorDomain code:1 userInfo:@{ NSLocalizedDescriptionKey : description }];
-}
-
 NSString *YTVisitorDataFromReply(NSData *reply, NSError **error) {
-    NSString *visitorData = StringAt(reply, @"responseContext", @"visitorData");
-    if (!visitorData) SetError(error, @"YouTube sent no visitor ID");
+    NSDictionary *json = YTJSONObject(reply, error);
+    NSString *visitorData = YTValueAt(json, @"responseContext.visitorData", [NSString class]);
+    if (json && !visitorData && error) *error = YTError(@"YouTube sent no visitor ID");
     return visitorData;
-}
-
-NSURL *YTPlaylistURLFromPlayerReply(NSData *reply, NSError **error) {
-    NSString *status = StringAt(reply, @"playabilityStatus", @"status");
-    if (![status isEqualToString:@"OK"]) {
-        NSString *reason = StringAt(reply, @"playabilityStatus", @"reason");
-        SetError(error, [NSString stringWithFormat:@"%@: %@", status ?: @"Unexpected reply", reason ?: @"no reason given"]);
-        return nil;
-    }
-    NSString *url = StringAt(reply, @"streamingData", @"hlsManifestUrl");
-    if (!url) SetError(error, @"YouTube sent no HLS playlist");
-    return url ? [NSURL URLWithString:url] : nil;
 }
 
 NSURLRequest *YTSearchRequest(NSString *query) {

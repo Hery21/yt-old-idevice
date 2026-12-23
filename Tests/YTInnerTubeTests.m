@@ -63,37 +63,12 @@ static void ReadsVisitorData(void) {
     YTAssertEqual(error, nil);
 }
 
-static void ReadsPlaylistURL(void) {
-    NSError *error = nil;
-    NSData *reply = Data(@"{\"playabilityStatus\":{\"status\":\"OK\"},"
-                         @"\"streamingData\":{\"hlsManifestUrl\":\"https://manifest.test/master.m3u8\"}}");
-    YTAssertEqual([YTPlaylistURLFromPlayerReply(reply, &error) absoluteString], @"https://manifest.test/master.m3u8");
-    YTAssertEqual(error, nil);
-}
-
-static void ReportsWhyYouTubeRefusedAVideo(void) {
-    NSError *error = nil;
-    NSData *reply = Data(@"{\"playabilityStatus\":{\"status\":\"LOGIN_REQUIRED\",\"reason\":\"Sign in to confirm you're not a bot\"}}");
-    YTAssertEqual(YTPlaylistURLFromPlayerReply(reply, &error), nil);
-    YTAssertEqual([error domain], YTInnerTubeErrorDomain);
-    YTAssertEqual([error localizedDescription], @"LOGIN_REQUIRED: Sign in to confirm you're not a bot");
-}
-
-static void ReportsAPlayableVideoWithoutAPlaylist(void) {
-    NSError *error = nil;
-    YTAssertEqual(YTPlaylistURLFromPlayerReply(Data(@"{\"playabilityStatus\":{\"status\":\"OK\"}}"), &error), nil);
-    YTAssertEqual([error localizedDescription], @"YouTube sent no HLS playlist");
-}
-
 static void ReportsUnexpectedReplies(void) {
     NSString *wrongTypes = @"{\"playabilityStatus\":{\"status\":\"OK\"},\"streamingData\":{\"hlsManifestUrl\":5},"
                            @"\"responseContext\":{\"visitorData\":null}}";
     NSArray *replies = @[ @"", @"<html></html>", @"[]", @"{}", @"{\"playabilityStatus\":[],\"responseContext\":1}", wrongTypes ];
     for (NSString *reply in replies) {
         NSError *error = nil;
-        YTAssertEqual(YTPlaylistURLFromPlayerReply(Data(reply), &error), nil);
-        YTAssert(error != nil);
-        error = nil;
         YTAssertEqual(YTVisitorDataFromReply(Data(reply), &error), nil);
         YTAssert(error != nil);
     }
@@ -107,8 +82,5 @@ void YTRunInnerTubeTests(void) {
     SearchRequestAsksTheMobileSiteForVideos();
     NextSearchPageRequestCarriesOnlyTheContinuation();
     ReadsVisitorData();
-    ReadsPlaylistURL();
-    ReportsWhyYouTubeRefusedAVideo();
-    ReportsAPlayableVideoWithoutAPlaylist();
     ReportsUnexpectedReplies();
 }

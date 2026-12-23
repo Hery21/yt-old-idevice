@@ -13,10 +13,8 @@ extern NSString *const YTUserAgent;
 NSURLRequest *YTVisitorRequest(void);
 NSString *YTVisitorDataFromReply(NSData *reply, NSError **error);
 
-/// Asks how to play a video.
+/// Asks how to play a video. YTPlayerInfoFromReply reads the reply.
 NSURLRequest *YTPlayerRequest(NSString *videoID, NSString *visitorData);
-/// The video's HLS master playlist. If YouTube refuses the video, `error` holds its reason.
-NSURL *YTPlaylistURLFromPlayerReply(NSData *reply, NSError **error);
 
 /// Searches for videos only: no channels, playlists or films. YTVideoPageFromReply reads the reply.
 NSURLRequest *YTSearchRequest(NSString *query);
