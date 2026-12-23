@@ -5,7 +5,8 @@ A YouTube player for 32-bit iPads on iOS 9, such as the iPad 3, in its own pixel
 ![Mock-up](docs/mockups/blue.png)
 
 - "For you": recommendations made on the iPad from what you watch and follow
-- Plays in YouTube's own embedded player, driven by our controls: seek bar, 10 seconds back and on, speed, subtitles
+- Plays in YouTube's own embedded player, driven by our controls: seek bar, 10 seconds back and on, speed.
+  Quality and subtitles, with their language, are in the player's own menu
 - A small player in the corner while you look for something else
 - Goes on where you stopped
 - Three themes: Sky, Denim and Purple
@@ -15,15 +16,14 @@ A YouTube player for 32-bit iPads on iOS 9, such as the iPad 3, in its own pixel
 [docs/handoff.md](docs/handoff.md).
 
 Searches and lists come from YouTube's private API, without permission. That is against YouTube's terms of service, and it
-can stop working at any time. Videos play in the embedded player that YouTube offers for this. It chooses the quality, may
-show ads, and stops when the app is left.
+can stop working at any time. Videos play in the embedded player that YouTube offers for this. It may show ads, and stops when the app is left.
 
 ## Install
 
 Needs AppSync Unified on the iPad and libimobiledevice on the PC. Connect the iPad over USB:
 
 ```bash
-ideviceinstaller install packages/io.github.hery21.oldtube_0.7.0.ipa
+ideviceinstaller install packages/io.github.hery21.oldtube_0.7.1.ipa
 ```
 
 ## Use

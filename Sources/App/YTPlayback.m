@@ -10,7 +10,7 @@
 #import "YTSponsorBlock.h"
 #import "YTVideo.h"
 
-/// How long the player may take to answer before it gets its own controls back.
+/// How long the player may take to answer before we do without our controls.
 static const NSTimeInterval AnswerTime = 20;
 
 static NSString *HashPrefix(NSString *videoID) {
@@ -61,7 +61,6 @@ static NSString *HashPrefix(NSString *videoID) {
     _speed = 1;
     _usesOurControls = YES;
     _state = YTEmbedUnstarted;
-    _qualityText = YTEmbedQualityText(nil);
 
     YTMessageHandler *handler = [[YTMessageHandler alloc] init];
     __weak typeof(self) weakSelf = self;
@@ -113,7 +112,7 @@ static NSString *HashPrefix(NSString *videoID) {
 /// Loads the player at the present position.
 - (void)load {
     NSURL *origin = YTEmbedOrigin([NSBundle mainBundle].bundleIdentifier);
-    NSString *page = YTEmbedPage(self.video.videoID, self.position, self.usesOurControls, self.subtitles, origin);
+    NSString *page = YTEmbedPage(self.video.videoID, self.position, origin);
     if (!page) return [self fail:@"This is not a video."];
     self.failure = nil;
     self.ready = NO;
@@ -125,9 +124,9 @@ static NSString *HashPrefix(NSString *videoID) {
 }
 
 - (void)giveUpOurControls {
-    [self log:@"The player does not answer, so it gets its own controls"];
+    [self log:@"The player does not answer, so only its own controls work"];
     self.usesOurControls = NO;
-    [self load];
+    [self.delegate playbackDidChange:self];
 }
 
 - (void)fail:(NSString *)reason {
@@ -164,11 +163,6 @@ static NSString *HashPrefix(NSString *videoID) {
     [self run:[NSString stringWithFormat:@"speed(%g)", speed]];
 }
 
-- (void)setSubtitles:(BOOL)subtitles {
-    _subtitles = subtitles;
-    [self load];
-}
-
 #pragma mark - Messages from the page
 
 - (void)receive:(NSDictionary *)message {
@@ -176,7 +170,7 @@ static NSString *HashPrefix(NSString *videoID) {
     NSString *event = message[@"event"];
     if ([event isEqual:@"ready"]) {
         [NSObject cancelPreviousPerformRequestsWithTarget:self];
-        self.ready = YES;
+        self.ready = self.usesOurControls = YES; // Better late than never.
         [self log:@"The player is ready"];
         if (self.speed != 1) self.speed = self.speed;
         [self.delegate playbackDidChange:self];

@@ -22,15 +22,14 @@ static NSString *const Script =
     @"function seek(seconds){player.seekTo(seconds,true);report();}"
     @"function speed(rate){player.setPlaybackRate(rate);}";
 
-NSString *YTEmbedPage(NSString *videoID, double start, BOOL ownControls, BOOL subtitles, NSURL *origin) {
+NSString *YTEmbedPage(NSString *videoID, double start, NSURL *origin) {
     NSCharacterSet *letters = [NSCharacterSet
         characterSetWithCharactersInString:@"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"];
     if ([videoID length] != 11 || [[videoID stringByTrimmingCharactersInSet:letters] length]) return nil;
 
     NSString *source = [NSString stringWithFormat:
-        @"https://www.youtube.com/embed/%@?enablejsapi=1&amp;playsinline=1&amp;autoplay=1&amp;rel=0&amp;fs=0&amp;start=%ld%@%@&amp;origin=%@",
-        videoID, (long)start, ownControls ? @"&amp;controls=0" : @"",
-        subtitles ? @"&amp;cc_load_policy=1" : @"", [origin absoluteString]];
+        @"https://www.youtube.com/embed/%@?enablejsapi=1&amp;playsinline=1&amp;autoplay=1&amp;rel=0&amp;fs=0&amp;start=%ld&amp;origin=%@",
+        videoID, (long)start, [origin absoluteString]];
     return [NSString stringWithFormat:
         @"<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
         @"<style>html,body{margin:0;height:100%%;background:#000;overflow:hidden}iframe{border:0;width:100%%;height:100%%}</style></head>"
@@ -51,5 +50,5 @@ NSString *YTEmbedProblem(NSInteger code) {
 NSString *YTEmbedQualityText(NSString *quality) {
     NSDictionary *lines = @{ @"tiny" : @"144", @"small" : @"240", @"medium" : @"360", @"large" : @"480", @"hd720" : @"720", @"hd1080" : @"1080" };
     NSString *known = quality ? [lines objectForKey:quality] : nil;
-    return known ? [NSString stringWithFormat:@"Auto (%@p)", known] : @"Auto";
+    return known ? [NSString stringWithFormat:@"%@p", known] : nil;
 }

@@ -9,7 +9,7 @@
 
 @interface YTPlayerControls ()
 @property (nonatomic, strong) YTSeekBar *seekBar;
-@property (nonatomic, strong) YTKey *playKey, *backwardKey, *forwardKey, *subtitlesKey, *speedKey, *expandKey;
+@property (nonatomic, strong) YTKey *playKey, *backwardKey, *forwardKey, *speedKey, *expandKey;
 @property (nonatomic, strong) YTLabel *timeLabel, *qualityLabel;
 @end
 
@@ -31,8 +31,6 @@
     _playKey.prominent = YES;
     _backwardKey = [YTKey keyWithIcon:YTIconBackward name:@"Back 10 seconds" target:self action:@selector(goBackward)];
     _forwardKey = [YTKey keyWithIcon:YTIconForward name:@"On 10 seconds" target:self action:@selector(goForward)];
-    _subtitlesKey = [YTKey keyWithTitle:@"CC" target:self action:@selector(toggleSubtitles)];
-    _subtitlesKey.accessibilityLabel = @"Subtitles";
     _speedKey = [YTKey keyWithTitle:@"1x" target:self action:@selector(changeSpeed)];
     _speedKey.accessibilityLabel = @"Speed";
     _expandKey = [YTKey keyWithIcon:YTIconExpand name:@"Large picture" target:self action:@selector(didTapExpand)];
@@ -51,7 +49,7 @@
 }
 
 - (NSArray<YTKey *> *)keys {
-    return @[ self.playKey, self.backwardKey, self.forwardKey, self.subtitlesKey, self.speedKey, self.expandKey ];
+    return @[ self.playKey, self.backwardKey, self.forwardKey, self.speedKey, self.expandKey ];
 }
 
 - (void)layoutSubviews {
@@ -65,10 +63,9 @@
     self.forwardKey.frame = YTArtRect(margin + 78, top, 28, height);
     self.expandKey.frame = YTArtRect(right - 28, top, 28, height);
     self.speedKey.frame = YTArtRect(right - 72, top, 38, height);
-    self.subtitlesKey.frame = YTArtRect(right - 106, top, 28, height);
     CGFloat textLeft = margin + 114;
-    self.timeLabel.frame = YTArtRect(textLeft, top, right - 112 - textLeft, 10);
-    self.qualityLabel.frame = YTArtRect(textLeft, top + 11, right - 112 - textLeft, 10);
+    self.timeLabel.frame = YTArtRect(textLeft, top, right - 78 - textLeft, 10);
+    self.qualityLabel.frame = YTArtRect(textLeft, top + 11, right - 78 - textLeft, 10);
 }
 
 - (void)setExpanded:(BOOL)expanded {
@@ -84,7 +81,6 @@
     self.qualityLabel.text = playback.qualityText;
     self.playKey.icon = playback.playing ? YTIconPause : YTIconPlay;
     self.playKey.accessibilityLabel = playback.playing ? @"Pause" : @"Play";
-    self.subtitlesKey.prominent = playback.subtitles;
     self.speedKey.title = [NSString stringWithFormat:@"%gx", playback.speed];
     self.seekBar.asleep = !playback.playing;
     if (self.seekBar.tracking) return;
@@ -132,10 +128,6 @@
 
 - (void)didTapExpand {
     self.toggleExpanded();
-}
-
-- (void)toggleSubtitles {
-    self.playback.subtitles = !self.playback.subtitles;
 }
 
 @end

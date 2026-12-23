@@ -7,18 +7,19 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 **Videos play on the iPad, in YouTube's own embedded player** (seen by the user with 0.5.1). Our own way of getting streams
 was refused for every video by YouTube's bot check, and is gone. No PC and no disguise is needed.
 
-**0.7.0 is built, and not yet seen on the iPad.** Since 0.6.0 our own controls drive the embedded player through YouTube's
+**0.7.1 is built, and not yet seen on the iPad.** Since 0.6.0 our own controls drive the embedded player through YouTube's
 IFrame API, and the bars are low. 0.7.0 answers the user's notes, probably made with 0.5.1: landscape first shows the
 details beside the picture; one key expands and shrinks; a small player goes on in a corner; searches are a list; For
-you has 4 columns in landscape and 3 in portrait, with smaller titles on up to 3 lines; the quality is shown.
+you has 4 columns in landscape and 3 in portrait, with smaller titles on up to 3 lines; the quality is shown. 0.7.1 brings back YouTube's own controls inside the picture (0.6.0 had hidden
+them with `controls=0`), because only its gear menu can choose the quality and the subtitle language.
 
-**Next:** walk [device-checklist.md](device-checklist.md) with 0.7.0. First of all: do our controls work?
+**Next:** walk [device-checklist.md](device-checklist.md) with 0.7.1. First of all: do our controls work?
 
 ### Written without seeing it work
 
 | What | Why it is uncertain |
 |---|---|
-| Our controls | YouTube's API script may be too new for iOS 9. If it does not answer in 20 seconds, the player gets its own controls back, and the log says so |
+| Our controls | YouTube's API script may be too new for iOS 9. If it does not answer in 20 seconds, only the player's own controls are left, and the log says so |
 | Turning the screen with the expand key in portrait | It sets `UIDevice`'s orientation, which is not public. It may fail with the rotation lock on; the picture is then large in portrait |
 | The small player | Its view is resized and never moved to another parent, so that it should play on |
 | Related videos, and so For you | Their format comes from yt-dlp's source, not from a real reply. If they stay empty, save a reply on the home PC, compare it with `YTVideoPage.m`, add a test |
@@ -30,7 +31,7 @@ you has 4 columns in landscape and 3 in portrait, with smaller titles on up to 3
 ### Limits of the embedded player
 
 YouTube's rules and API set these, so do not work around them: nothing may cover the player (so speed has no menu), it must be
-at least 200 points high, YouTube chooses the quality, there may be ads, it stops in the background, and some owners allow their videos only on YouTube itself (hold
+at least 200 points high, the API cannot choose the quality (the player's own menu can), there may be ads, it stops in the background, and some owners allow their videos only on YouTube itself (hold
 the video, "Open in Safari").
 
 ## How the app works

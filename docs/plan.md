@@ -28,7 +28,7 @@ only `YTPlayback` depends on how videos are played. Keep it that way.
 **Result:** the app runs, but YouTube's bot check refused every video. YouTube's own embedded player inside the app does
 play, so it replaced our streams (M6c). We do not forge PoTokens, run YouTube's anti-bot code or adjust a disguise.
 
-M2 to M6 were built before that. Gone with our streams: choice of quality, choice of subtitle language, sound in the
+M2 to M6 were built before that. Gone with our streams: sound in the
 background, lock-screen controls.
 
 ## M2: Search and watch
@@ -106,6 +106,7 @@ Out of sight, but still in the core: channel pages, playlists. Bring them back o
 - [x] App: our seek bar and keys drive it; landscape has the picture with our bar below it, never over it
 - [x] App: a low bar on Home, none on the watch screen
 - [x] App: expand and shrink, a small player in a corner, searches as a list, more columns, the present quality
+- [x] App: quality and subtitle language through the gear in YouTube's own controls
 - [x] App: "Open in Safari" for videos that may not be embedded
 - [ ] **(iPad)** Checklist
 

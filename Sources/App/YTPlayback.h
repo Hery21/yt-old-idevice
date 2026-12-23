@@ -21,16 +21,14 @@
 /// Details that were missing are filled in when the video has loaded.
 @property (nonatomic, strong, readonly) YTVideo *video;
 
-/// NO if the player did not answer to our controls, and shows its own instead.
+/// NO if the player does not answer to our controls. Its own still work.
 @property (nonatomic, readonly) BOOL usesOurControls;
 @property (nonatomic) float speed;
-/// Changing it loads the video again, in the same place.
-@property (nonatomic) BOOL subtitles;
 @property (nonatomic, readonly) double position;
 /// 0 for live video, or before it is known.
 @property (nonatomic, readonly) double duration;
 @property (nonatomic, readonly, getter=isPlaying) BOOL playing;
-/// What YouTube chose, such as "Auto (720p)". Apps cannot choose it.
+/// The present one, such as "720p". It is chosen in the player's own menu.
 @property (nonatomic, copy, readonly) NSString *qualityText;
 /// There is no player to see yet.
 @property (nonatomic, readonly, getter=isLoading) BOOL loading;

@@ -9,11 +9,11 @@ Before starting: Carbon active since the last reboot, Wi-Fi on.
 
 - ✓ The app installs and opens (0.5.0)
 - ✓ A video plays in YouTube's own player (0.5.1)
-- ☐ 0.7.0: a video plays with **our** controls below it, and YouTube's are gone
+- ☐ 0.7.1: a video plays with **our** controls below it, and YouTube's appear in the picture when it is tapped
 - ☐ Play, pause, 10 seconds back and on, and dragging the rabbit work
 - ☐ It plays past 3 minutes
 
-If YouTube's controls come back after 20 seconds, turn on "Show the log" in Setup, open the video again and read it.
+If our controls disappear after 20 seconds, turn on "Show the log" in Setup, open the video again and read it.
 `idevicesyslog --syslog-relay -m 'OT '` shows the same on the PC.
 
 ## Look
@@ -39,8 +39,8 @@ If YouTube's controls come back after 20 seconds, turn on "Show the log" in Setu
 
 - ☐ The rabbit on the seek bar sleeps while paused; the time is shown while dragging
 - ☐ Tapping the speed goes through 1, 1.25, 1.5, 2 and 0.75
-- ☐ Under the time stands "Auto" with the present quality
-- ☐ "CC" loads the video again in the same place, with subtitles if it has any
+- ☐ Under the time stands the present quality, also after choosing another
+- ☐ The gear in YouTube's controls chooses the quality and the language of the subtitles, also in the small sizes
 - ☐ The next videos appear below; tapping one plays it
 - ☐ Keep and Follow change their words
 - ☐ The back key, left of the title, stops the sound at once; opening the video again goes on where it was
