@@ -31,6 +31,14 @@ static void PlayerRequestCarriesVideoAndVisitor(void) {
     YTAssertEqual([Body(request) valueForKeyPath:@"context.client.clientName"], @"VISIONOS");
 }
 
+static void PlayerRequestAcceptsContentWarnings(void) {
+    NSString *body = [[NSString alloc] initWithData:[YTPlayerRequest(@"aqz-KE-bpKQ", @"v") HTTPBody]
+                                           encoding:NSUTF8StringEncoding];
+    body = [body stringByReplacingOccurrencesOfString:@" " withString:@""];
+    YTAssert([body rangeOfString:@"\"contentCheckOk\":true"].location != NSNotFound);
+    YTAssert([body rangeOfString:@"\"racyCheckOk\":true"].location != NSNotFound);
+}
+
 static void ReadsVisitorData(void) {
     NSError *error = nil;
     YTAssertEqual(YTVisitorDataFromReply(Data(@"{\"responseContext\":{\"visitorData\":\"abc%3D\"}}"), &error), @"abc%3D");
@@ -77,6 +85,7 @@ static void ReportsUnexpectedReplies(void) {
 void YTRunInnerTubeTests(void) {
     VisitorRequestIdentifiesAsVisionOS();
     PlayerRequestCarriesVideoAndVisitor();
+    PlayerRequestAcceptsContentWarnings();
     ReadsVisitorData();
     ReadsPlaylistURL();
     ReportsWhyYouTubeRefusedAVideo();
