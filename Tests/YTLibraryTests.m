@@ -103,10 +103,10 @@ static void KeepsWatchLater(void) {
 
 static void KeepsSubscriptionsByName(void) {
     YTLibrary *library = Library();
-    [library setSubscribed:YES toChannel:@"UC1" name:@"beta"];
-    [library setSubscribed:YES toChannel:@"UC2" name:@"Alpha"];
-    [library setSubscribed:YES toChannel:@"UC1" name:@"beta"];
-    YTAssertEqual([[[Library() subscriptions] valueForKey:@"name"] componentsJoinedByString:@" "], @"Alpha beta");
+    [library setSubscribed:YES toChannel:@"UC1" name:@"Beta"];
+    [library setSubscribed:YES toChannel:@"UC2" name:@"alpha"];
+    [library setSubscribed:YES toChannel:@"UC1" name:@"Beta"];
+    YTAssertEqual([[[Library() subscriptions] valueForKey:@"name"] componentsJoinedByString:@" "], @"alpha Beta");
     YTAssert([Library() isSubscribedTo:@"UC1"]);
     [library setSubscribed:NO toChannel:@"UC1" name:nil];
     YTAssert(![Library() isSubscribedTo:@"UC1"]);
