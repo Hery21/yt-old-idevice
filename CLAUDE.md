@@ -9,7 +9,8 @@ Objective-C and UIKit, built on Linux with Theos, installed over USB. No store, 
 2. [docs/handoff.md](docs/handoff.md): where we are, what to do next, decisions, lessons.
 3. [docs/plan.md](docs/plan.md): milestones and tasks. **Its checkboxes are the record of progress.**
 
-When needed: [docs/device-checklist.md](docs/device-checklist.md) (what was seen working on the iPad) and
+When needed: [docs/device-checklist.md](docs/device-checklist.md) (what was seen working on the iPad),
+[docs/design.md](docs/design.md) (the look, and what is decided about it) and
 [docs/ipa-analysis.md](docs/ipa-analysis.md) (how YTNine, YouTube and ytm-rs work, and why we chose this design).
 
 ## Commands

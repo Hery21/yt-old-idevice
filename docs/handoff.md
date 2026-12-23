@@ -7,7 +7,9 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 **Version 0.4.0. Everything up to M6 is written; nothing has run on the iPad yet.** The core is tested on Linux. The
 screens compile and pass Clang's analyzer, but nobody has seen them, so expect fixes on the first run.
 
-**Next step: the iPad.** There is no more code to write without it, except on the user's wish. In this order:
+**Waiting for the user: a choice of design concept** ([design.md](design.md)). It does not depend on the iPad.
+
+**Next step: the iPad.** In this order:
 
 1. Install, and walk the M1 part of [device-checklist.md](device-checklist.md). If nothing plays, stop there and read
    the log: the rest can wait.
@@ -126,4 +128,4 @@ continue planning. If a tool call is blocked for this reason, do not work around
 - **2026-12-23** (cloud): analysed the IPAs and ytm-rs, built 0.1.0 test-first, moved to Theos, wrote this plan, then 0.2.0
   with a link field and a log readable over USB. The user chose to
   develop before testing; built M2 (0.3.0): search, thumbnails, watch screen, icon. Then, asked to go on as far as possible,
-  M3 to M6 (0.4.0).
+  M3 to M6 (0.4.0). Proposed design concepts for a look of our own.

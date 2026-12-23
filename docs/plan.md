@@ -95,6 +95,13 @@ We will not try to forge PoTokens or run YouTube's anti-bot code.
 - [x] Dark theme
 - [ ] **(iPad)** Checklist
 
+## M6b: Our own look
+
+No stock iOS components, see [design.md](design.md). Its order of work becomes tasks here once a concept is chosen.
+
+- [ ] The user chooses a concept
+- [ ] Mock-ups of Search and Watch, approved by the user
+
 ## M7: Acceptance
 
 - [ ] **(iPad)** Whole checklist, both orientations
