@@ -38,7 +38,7 @@ Now being asked, three versions of the same screen:
 
 - **Grid:** one art pixel is 2 x 2 points, which is 4 x 4 on the iPad 3's screen. The screen is 384 x 512 art pixels.
   Everything sits on that grid. Sprites are small PNGs enlarged with nearest neighbour.
-- **Colours:** black `#0B0806`, orange `#F58220`, pale orange `#FFD9A8` for titles, dim orange `#A85A1C` for quiet text and
+- **Colours:** black `#0B0806`, orange `#F58220`, pale orange `#FFD9A8` for titles, dim orange `#C46E26` for quiet text and
   lines, deep brown `#2A1408` for the few filled areas. Perhaps powder blue `#8FB0BF` as a second signal.
 - **Shapes:** wide, plain rectangles with one stepped corner pixel.
 - **Depth:** only buttons have any: one darker step below. Pressed, they move down 1 pixel.
