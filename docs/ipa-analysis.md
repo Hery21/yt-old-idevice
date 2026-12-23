@@ -1,6 +1,6 @@
-# How the two IPAs work, and what that means for an iPad 3 app
+# How the IPAs work, and what that means for an iPad 3 app
 
-Static analysis only; neither app was run on a device. Analysed December 2026.
+Static analysis only; none of the apps were run on a device. Analysed December 2026.
 Facts are marked with where they came from when it matters.
 
 ## Summary
@@ -66,6 +66,38 @@ join by itself. YTNine's approach:
   "Hamplayer" player with a WebM parser, Cronet networking, Core Data for offline video.
 - `iTunesMetadata.plist` inside this IPA has the purchaser's name and Apple ID fields.
   **Do not share or commit that IPA.**
+
+## YouTube 10.20.11604 (Google, May 2015, decrypted Clutch dump)
+
+armv7 only, iOS 7.0+, `cryptid` 0, so the code is readable. This is the useful Google build.
+It contains three ways to play video:
+
+1. **Normal streaming: HLS made by YouTube's servers** (`MLAVPlayer`, `MLHLSStreamSelector`).
+   `AVPlayer` is given a private `mlhls://localhost/master.m3u8` address. The app's
+   `AVAssetResourceLoaderDelegate` (`MLHLSProxy`) answers it with a rewritten playlist.
+   That is how it chooses quality, limits it to the screen size and offers audio-only in the
+   background. AVPlayer itself still does the buffering and decoding.
+2. **Offline downloads: a small web server inside the app** (`MLHTTPServer`, on 127.0.0.1).
+   It generates a playlist and serves saved segments to `AVPlayer`
+   (`MLHLSLocalStreamSelector`). It has a `/ping` self-check and restarts after backgrounding.
+3. **"EXO" player** (`MLEXOPlayer`): reads separate audio/video DASH files itself and feeds
+   the hardware decoder. Used only when a config flag/availability check allows it.
+
+A DASH-to-HLS converter (`dash2hls`, built from `udt_dash_transmuxer`) is compiled in. Where
+it is called from was not traced.
+
+What we can reuse as ideas:
+
+- Method 1 is the simplest good player, but needs YouTube to supply HLS. yt-dlp notes that
+  since July 2026 its web client gets HLS only with some logged-in or "trusted" sessions.
+  Live streams remain the main use.
+- Methods 2 + the converter suggest an alternative to YTNine's composition trick: convert
+  H.264/AAC chunks to MPEG-TS on the device and serve them as local HLS. More work, but it
+  would allow automatic quality switching. Keep it as a later option.
+- Handle the server dying in the background, as Google does, if we ever run one.
+
+Not examined: how this version signs or registers its API requests. Its 2015 API usage is not
+a model for today's; use the client table below instead.
 
 ## State of the YouTube side
 
