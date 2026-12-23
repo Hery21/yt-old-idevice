@@ -108,7 +108,8 @@ static NSString *Describe(NSError *error) {
 #pragma mark - Log
 
 - (void)log:(NSString *)line {
-    NSLog(@"%@", line);
+    // One entry per line, each with a prefix, so that `idevicesyslog -m OT` shows them all.
+    for (NSString *part in [line componentsSeparatedByString:@"\n"]) NSLog(@"OT %@", part);
     self.logView.text = [self.logView.text stringByAppendingFormat:@"%@\n", line];
 }
 
