@@ -11,7 +11,8 @@ each step on screen.
 2. `YTMasterPlaylist` removes the variants the iPad cannot decode.
 3. `YTStreamLoader` hands the result to `AVPlayer`, which streams from YouTube directly.
 
-The reasoning is in [docs/ipa-analysis.md](docs/ipa-analysis.md).
+The reasoning is in [docs/ipa-analysis.md](docs/ipa-analysis.md), and what comes next in
+[docs/plan.md](docs/plan.md).
 
 ## Build
 

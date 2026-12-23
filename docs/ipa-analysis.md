@@ -162,12 +162,7 @@ replaces YTNine's two-file loader, chunk cache and composition, which stay as pl
 Order of attempts: `VISIONOS` HLS, then `VISIONOS` direct files, then `ANDROID` 360p, then
 `IOS_PRODUCER` for "Made for Kids", then optionally a home server running yt-dlp.
 
-### Milestones
-
-1. **Proof of playback:** a bare app that plays one hard-coded video through the steps above,
-   at 720p then 1080p30, with an on-screen log. This tests every open question at once.
-2. Search, thumbnails, tap to play, quality menu, background audio.
-3. Channels, playlists, local history and subscriptions, SponsorBlock.
+The milestones are in [plan.md](plan.md).
 
 Keep client names, versions and order in a JSON file that can be replaced without
 reinstalling. This is what breaks most often.

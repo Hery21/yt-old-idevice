@@ -1,0 +1,128 @@
+# Plan
+
+The goal: search YouTube on the iPad 3 and watch in up to 1080p, as smoothly as the hardware allows.
+
+`[x]` done, `[ ]` to do. Work from top to bottom. Tasks marked **(iPad)** need the device. Tasks after the M1 gate
+may change with its result.
+
+## M0: Foundations (done)
+
+- [x] Analyse YTNine, YouTube 10.20 and 12.15, and ytm-rs; choose a design
+- [x] Core test runner on Linux
+- [x] Theos build that produces an installable `.ipa`
+
+## M1: Proof of playback
+
+**Question:** do ordinary YouTube videos play on this iPad, from the home network, without help from a PC?
+
+- [x] Core: InnerTube requests and replies
+- [x] Core: keep only the playlist variants the iPad can play
+- [x] App: play one fixed video, 720/1080 switch, on-screen log
+- [ ] Core: make `@(YES)` in the player request safe for the test runtime, and test that `contentCheckOk` and
+  `racyCheckOk` are sent as `true`
+- [ ] App: prefix log lines with `OT`, one log call per line, so the log can be read over USB
+- [ ] Core: `YTVideoIDFromText`, which finds the video ID in a pasted link or a bare ID
+- [ ] App: a text field to play any video, so the gate can be tested without rebuilding
+- [ ] **(iPad)** Install, and walk the M1 part of the checklist
+- [ ] **(iPad)** Try 10 ordinary videos for at least 3 minutes each: popular, small channel, music, 60 fps, long,
+  "made for kids", dubbed, live. Record each result in the handoff
+
+### Gate: decide with the user before M2
+
+| Result | Then |
+|---|---|
+| At least 8 of 10 play past 3 minutes | Go on to M2 |
+| AVPlayer rejects the playlist itself | Fix in M1: serve the media playlists through our loader too, as YouTube 10.20 can |
+| No playlist, or refused partway, for most videos | Switch the source to **route B**; the app itself stays |
+
+**Route B:** a small server on the user's Ubuntu PC runs yt-dlp and gives the iPad a playable address. It is easier to
+keep working, but the PC must be on. In the app only the source of the playlist changes.
+
+We will not try to forge PoTokens or run YouTube's anti-bot code.
+
+## M2: Search and watch
+
+**Done when:** the user finds a video by typing, taps it and watches it, in both orientations.
+
+- [ ] Core: search request, and results (ID, title, channel, length, thumbnail) from a saved reply
+- [ ] Core: the next page of results
+- [ ] App: search screen with a results list; messages for loading, no results, offline and refused
+- [ ] App: thumbnails, decoded off the main thread, in a size-limited cache
+- [ ] App: watch screen: video on top, title and channel below, full screen in landscape
+- [ ] App: move the log behind a hidden switch
+- [ ] App icon and launch screen
+- [ ] **(iPad)** Checklist
+
+## M3: A good player
+
+**Done when:** it replaces Safari for watching.
+
+- [ ] Core: choose the original audio track when a video has dubs
+- [ ] Core: list the qualities on offer; app: quality menu with Auto
+- [ ] App: background audio, lock-screen controls, handling of calls and headphones
+- [ ] Core: remember the position in each video; app: resume there
+- [ ] App: playback speed
+- [ ] App: get a fresh playlist when the old one expires or is refused, at most twice, and carry on in place
+- [ ] Core: client names, versions and order from a JSON file, with a built-in default, so a YouTube change can be
+  fixed without a rebuild
+- [ ] Core: a second client for "made for kids" videos, if the gate shows it is needed
+- [ ] **(iPad)** Checklist
+
+## M4: Browse
+
+**Done when:** the user can move from video to channel to playlist and back.
+
+- [ ] Core and app: channel page (videos, playlists)
+- [ ] Core and app: playlist page, play through in order
+- [ ] Core and app: related videos under the player
+- [ ] App: open `youtube.com` links through the `oldtube:` URL scheme
+- [ ] **(iPad)** Checklist
+
+## M5: Library, stored on the iPad
+
+**Done when:** the user can follow channels without a Google account.
+
+- [ ] Core: one JSON store for history, subscriptions and watch later: atomic writes, damaged file set aside
+- [ ] App: history and watch later, with delete
+- [ ] App: subscribe, and a feed of new videos from subscribed channels
+- [ ] **(iPad)** Checklist
+
+## M6: Comfort
+
+Pick with the user; each stands alone.
+
+- [ ] SponsorBlock, asked with only the first 4 characters of the video ID's hash
+- [ ] Subtitles
+- [ ] Dark theme
+
+## M7: Acceptance
+
+- [ ] **(iPad)** Whole checklist, both orientations
+- [ ] **(iPad)** One hour of playback without a crash or growing memory
+- [ ] README with screenshots, version 1.0
+
+## Not planned
+
+Google sign-in, comments, uploads, casting, Shorts feed, downloads. Ask before adding any of them.
+
+## Core rules
+
+The Linux tests use GNUstep on gcc's old Objective-C runtime, while the app uses ARC. The same code must work in both
+(learned in the user's reader-ipad3 project):
+
+- Import only Foundation. Prefer plain functions that return autoreleased objects.
+- No `retain`, `release`, `__weak` or `__strong`; no blocks.
+- No `array[i]` or `dict[key]`, and no `@YES` or `@(n)`: use `objectAtIndex:`, `objectForKey:` and
+  `[NSNumber numberWithBool:]`. Array and dictionary literals are fine.
+- If a class is needed: declare its instance variables in the `@interface` and write `@synthesize`.
+- Test parsers with small hand-written JSON. Never commit a real reply: it can hold IP addresses.
+
+## Risks
+
+| Risk | Handling |
+|---|---|
+| YouTube changes or blocks the client we use | Client list in a JSON file (M3), then route B |
+| Unofficial use of YouTube's API, against its terms | The user knows and decides; personal use only, no Google account involved |
+| 1080p drops frames on the A5X | The log counts them; default to 720p if so |
+| Google's certificates stop working on iOS 9 | They chain to a root iOS 9 trusts until January 2028; route B avoids it |
+| 1 GB of RAM | Limited caches, decoding off the main thread, soak test in M7 |
