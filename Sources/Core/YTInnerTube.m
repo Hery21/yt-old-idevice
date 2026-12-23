@@ -44,8 +44,8 @@ NSURLRequest *YTVisitorRequest(void) {
 NSURLRequest *YTPlayerRequest(NSString *videoID, NSString *visitorData) {
     return Request(@"player", visitorData, @{
         @"videoId" : videoID,
-        @"contentCheckOk" : @(YES),
-        @"racyCheckOk" : @(YES),
+        @"contentCheckOk" : [NSNumber numberWithBool:YES],
+        @"racyCheckOk" : [NSNumber numberWithBool:YES],
     });
 }
 
