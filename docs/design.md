@@ -1,11 +1,11 @@
 # Design
 
 **Status: approved on 2026-12-23 ("Build it") and built. The user has seen 0.5 on the iPad: the top bar was too tall, so
-0.6 has a low one.**
+0.6 has a low one. Their later notes led to the layouts of 0.7. Those have not been seen yet.**
 
 The user wants no stock iOS look anywhere: every bar, button, menu, list, pop-up and player control is ours, in their
 style, "Soft Pixel Nostalgia": 16/32-bit pixel art (40%), dreamy Y2K (30%), deadpan personality (20%), modern refinement
-(10%). CTML already has computer monitors with faces, so none here, and the present TV icon goes too.
+(10%). CTML already has computer monitors with faces, so none here, and no TV sets. The icon is the rabbit.
 
 ## Learned from the rounds so far
 
@@ -22,6 +22,10 @@ style, "Soft Pixel Nostalgia": 16/32-bit pixel art (40%), dreamy Y2K (30%), dead
 So: grown-up proportions, blue, mint, cream and plum before pink; one illustrated part on each screen, clear and simple
 around it.
 
+**How to go on with the look:** the user picks from concepts, so propose before you build something new. Authentic pixel art,
+stepped shading; no blur, glow, smooth gradients or pixelation filters. Faces are deadpan: square eyes, straight mouth, not
+cute. Never use a mascot or gimmick from their other projects again.
+
 ## The app the user wants now
 
 One screen of recommended videos, one screen to watch, our own player, sign-in, and themes. No tabs.
@@ -36,17 +40,19 @@ The same screens in purple: [purple.png](mockups/purple.png). Purple stays as a 
 
   ![Poses](mockups/bunny.png)
 
-- **Home, "For you":** a low bar with the rabbit looking over its edge, then three or four columns of videos. Two keys: search and setup.
+- **Home, "For you":** a low bar with the rabbit looking over its edge, then three (portrait) or four columns of videos.
+  Three keys: search, kept videos, setup. Searches are a list.
 - **Watch:** no bar at the top. The player with its controls below the picture, back key and title, Keep, and the next videos.
 - **Player:** a chunky seek bar whose knob is the rabbit (eyes closed when paused), pause, 10 seconds back and on,
-  subtitles, quality, speed, expand. YouTube's embedded player, the second choice, offers no quality or subtitles. Expanded, there is only the picture and, below it, the bar in Denim colours: YouTube does not allow
-  anything over its player.
+  subtitles, quality, speed, expand. YouTube's embedded player, the second choice, offers no quality or
+  subtitles. Expanded, there is only the picture and, below it, the bar in Denim colours: YouTube does not allow anything
+  over its player.
 - **Small player:** in a corner over Home, with play, open and close. Titles in lists are set at three quarters of the
   size, so that they fit.
-- **Setup,** a pop-up: theme (Sky, Denim, Purple), account, clear history.
+- **Setup,** a pop-up: theme (Sky, Denim, Purple), skip sponsors, show the log, account, clear history.
 - **Sign in:** a code to type at google.com/device.
 
-Channels, playlists, watch later and subtitles already work in the code. Where they go in the smaller app is open.
+Channel pages and playlists are only in the core. Where they could go in the smaller app is open.
 
 ### Signing in
 
@@ -60,7 +66,7 @@ the whole Google account and the second breaks our clean-room rule. Not done.
 ## Rules
 
 - **Grid:** one art pixel is 2 x 2 points, which is 4 x 4 on the iPad 3's screen. The screen is 384 x 512 art pixels.
-  Everything sits on that grid. Sprites are small PNGs enlarged with nearest neighbour.
+  Everything sits on that grid. All art is drawn by code, in `YTArt.m`.
 - **Colours,** in `YTTheme.m`, as background, bars, keys, text, quiet text, accent. All text passes a contrast of 4.5.
   - **Sky,** the default: `#FFFFFF`, `#E3F1FC`, `#C5E1F7`, `#12264D`, `#4F6F9C`, `#2B66D9`.
   - **Denim:** `#172A4A`, `#20385F`, `#2F4F80`, `#F2F8FF`, `#9DBBE0`, `#8CC6F1`.
@@ -70,7 +76,7 @@ the whole Google account and the second breaks our clean-room rule. Not done.
 - **Type:** Galmuri, a pixel font with Latin and Korean, under the SIL Open Font License 1.1. Galmuri11 Bold for titles,
   Galmuri9 for details, on the same grid as everything else.
 - **Thumbnails stay real photos,** without frames. No pixelation filter.
-- **Motion:** in steps, 4 to 6 frames, never eased. Nothing moves while a video plays.
+- **Motion:** in steps, never eased. So far nothing is animated. Nothing moves while a video plays.
 - **Humour:** one dry line where a screen would be empty or an error would show. The real reason always follows it.
 
 ## Where it is in the code

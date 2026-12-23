@@ -7,8 +7,8 @@ Before starting: Carbon active since the last reboot, Wi-Fi on.
 
 ## First of all
 
-- ✓ The app installs and opens (0.5.0)
-- ✓ Videos play (0.5.1)
+- ✓ The app installs and opens (0.5.0, 2026-12-23)
+- ✓ Videos play (0.5.1, 2026-12-23: "it works now"; most likely our own player)
 - ☐ 0.8.0: a video plays, with "Auto" and, if it has subtitles, "CC" in the bar: that is our own player
 - ☐ Play, pause, 10 seconds back and on, and dragging the rabbit work
 - ☐ It plays past 3 minutes

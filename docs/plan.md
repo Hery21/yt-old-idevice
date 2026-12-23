@@ -25,7 +25,7 @@ only `YTPlayback` depends on how videos are played. Keep it that way.
 - [x] App: a text field to play any video, so the gate can be tested without rebuilding
 - [x] **(iPad)** Install and try
 
-**Result:** our streams were refused for every video on the first try, and played on the next one. So both ways stay: our
+**Result:** our streams were refused for every video in 0.5.0, and most likely played in 0.5.1, with the same code. So both ways stay: our
 own player first, and YouTube's embedded player when it is refused (M6c). We do not forge PoTokens, run YouTube's anti-bot
 code or try again under other names.
 
@@ -99,13 +99,15 @@ Out of sight, but still in the core: channel pages, playlists. Bring them back o
 
 ## M6c: Two players
 
-- [x] **(iPad)** The embedded player plays
 - [x] Core: the page with the embedded player
 - [x] App: our seek bar and keys drive it; landscape has the picture with our bar below it, never over it
 - [x] App: a low bar on Home, none on the watch screen
 - [x] App: expand and shrink, a small player in a corner, searches as a list, more columns, the present quality
 - [x] App: our own player first, with quality, subtitle language and background sound; the embedded one if YouTube refuses
 - [x] App: "Open in Safari" for videos that may not be embedded
+- [ ] **(iPad)** 0.8.0: read in the log which player is used, for several videos
+- [ ] **(iPad)** Ten-video test (handoff). If our own player is refused for most, talk with the user about what to do
+- [ ] **(iPad)** The user confirms their notes on 0.5.1 to 0.7.1 (list in the handoff)
 - [ ] **(iPad)** Checklist
 
 ## M7: Acceptance
@@ -134,6 +136,7 @@ The Linux tests use GNUstep on gcc's old Objective-C runtime, while the app uses
 
 | Risk | Handling |
 |---|---|
+| YouTube refuses our own player | Its embedded player takes over, without quality and subtitles |
 | YouTube stops accepting our searches | A new client in a JSON file (README) |
 | Unofficial use of YouTube's API, against its terms | The user knows and decides; personal use only |
 | Google's certificates stop working on iOS 9 | They chain to a root iOS 9 trusts until January 2028 |

@@ -1,45 +1,84 @@
 # Handoff
 
-Where the project stands, for whoever picks it up next. Tasks are in [plan.md](plan.md).
+Where the project stands, for whoever picks it up next. Tasks are in [plan.md](plan.md), pitfalls in
+[edge-cases.md](edge-cases.md).
 
 ## Now (2026-12-23)
 
-**0.8.0 is built, and not yet seen on the iPad.** It plays videos with **our own player first**. If YouTube refuses the
-streams, it does not ask again: YouTube's embedded player takes over for that video.
+**0.8.0 is built and tested on Linux. It has not been seen on the iPad.** It plays videos with **our own player first**. If
+YouTube refuses the streams, YouTube's embedded player takes over for that video.
 
-What the user saw:
+What the user saw, in their words or concluded from them. Nobody has read a log yet:
 
 | Version | Seen |
 |---|---|
-| 0.5.0 | YouTube refused the streams of every video ("confirm you're not a bot") |
-| 0.5.1 | Videos played, with our quality and subtitle keys. Those were hidden for the embedded player, so this was our own player: YouTube no longer refused. The same code as in 0.5.0 |
-| 0.6.0 to 0.7.1 | Our streams had been removed, on the wrong belief that 0.5.1 played in the embedded player. The user missed quality and subtitles. The embedded player shows no gear on the iPad |
+| 0.5.0 | The app runs. YouTube refused every video: "confirm you're not a bot" |
+| 0.5.1 | "It works now", with buttons for quality, subtitles and expanding. Only our own player had those, so most likely that is what played. Searches and For you showed videos |
+| 0.6.0 to 0.7.1 | Our player had been removed by mistake. "The subtitle button was gone and there is no gear icon" |
 
-Refusals can come back at any time. **Do not** answer them with more attempts, other clients or tokens.
+### Start here in a local session
 
-**Next:** walk [device-checklist.md](device-checklist.md) with 0.8.0. The log says which player is used: "Using YouTube's
-player", or "Ready to play" for ours.
+The first session ran in the cloud and could not reach the iPad. On the Ubuntu PC you can, so **look for yourself** instead of
+asking the user to describe things.
 
-### Written without seeing it work
+1. `git pull`, then `make -C Tests` and `THEOS=~/theos make clean package`. The tests need `gnustep-make` and
+   `libgnustep-base-dev`; the user runs `sudo` themselves.
+2. iPad plugged in and unlocked, Carbon run since its last reboot. `ideviceinstaller install packages/<new file>`.
+3. `idevicesyslog --syslog-relay -m 'OT '` in the background while the user opens a video.
+4. Read which player is used. Ours: "Playable here: 1080, 720, ..." and "Ready to play". YouTube's: "FAILED: ..." with the
+   reason, then "Using YouTube's player".
+5. Mark what was seen in [device-checklist.md](device-checklist.md), then do the ten-video test below.
+
+`xtool devices` failed there with "Resource temporarily unavailable". We do not use xtool; check with `idevice_id -l`.
+
+### What the user asked for, and where it is
+
+All are built, and **none are confirmed yet**:
+
+- Low bar on Home (0.6.0)
+- Landscape opens with the details; one key expands, and is then a shrink key (0.7.0)
+- Player keys always visible in portrait (0.6.0)
+- "Auto (720p)" in the quality menu; choice of quality and subtitle language (0.8.0)
+- Small player in a corner (0.7.0). Real picture in picture is not possible on an iPad 3
+- Searches as a list; For you in 4 columns, 3 in portrait, with smaller titles (0.7.0)
+
+### Known gaps
+
+- Quality, speed and subtitles start afresh with every video.
+- Once the embedded player has taken over, only closing the video and opening it again asks for our own streams again.
+- Live videos are not recorded in the history, so they do not lead to recommendations.
+- Channel pages and playlists are read by the core, but no screen shows them.
+- There is no sign on the picture when our own player runs out of data.
+
+### Never seen working
 
 | What | Why it is uncertain |
 |---|---|
-| Our controls | YouTube's API script may be too new for iOS 9. If it does not answer in 20 seconds, only the player's own controls are left, and the log says so |
-| Turning the screen with the expand key in portrait | It sets `UIDevice`'s orientation, which is not public. It may fail with the rotation lock on; the picture is then large in portrait |
-| The small player | Its view is resized and never moved to another parent, so that it should play on |
-| Related videos, and so For you | Their format comes from yt-dlp's source, not from a real reply. If they stay empty, save a reply on the home PC, compare it with `YTVideoPage.m`, add a test |
-| Memory | The web view is a second process on a 1 GB iPad. The log says if it crashed |
-| Google sign-in | Written from Google's documentation. The user has no key yet |
-| SponsorBlock | Its certificate may be too new for iOS 9. The log shows the error |
-| `/var/mobile/Media/OldTube` | reader-ipad3 can read that folder in the same way |
+| Our controls on the embedded player | YouTube's API script may be too new for iOS 9. After 20 seconds without an answer only its own controls are left |
+| Turning the screen with the expand key in portrait | Not a public way. With the rotation lock on, the picture may just be large in portrait |
+| The small player | Whether it plays on while it changes size |
+| 1080p | Whether the A5X plays it smoothly. The log counts dropped frames |
+| Background sound and lock screen | They came back in 0.8.0 |
+| Subtitles, original sound of dubs, SponsorBlock | See edge-cases.md |
+| Google sign-in | Written from Google's documentation. The user has no key yet (README) |
+| Memory | An hour of use on 1 GB |
 
-### Limits of the embedded player
+### Ten-video test
 
-They do not hold for our own player.
+Play each for at least 3 minutes. Choose real videos when testing and fill this in, with the player that was used.
 
-YouTube's rules and API set these, so do not work around them: nothing may cover the player (so speed has no menu), it must be
-at least 200 points high, the API cannot choose the quality, there may be ads, it stops in the background, and some owners allow their videos only on YouTube itself (hold
-the video, "Open in Safari").
+| Kind | Video ID | Player | Result |
+|---|---|---|---|
+| Popular | | | |
+| Popular, over 1 hour | | | |
+| Small channel | | | |
+| Small channel, older | | | |
+| Music video | | | |
+| Music, "Topic" channel | | | |
+| 60 fps | | | |
+| Made for kids | | | |
+| With dubbed audio (is the language right?) | | | |
+| Live now | | | |
 
 ## How the app works
 
@@ -51,7 +90,6 @@ Core (`Sources/Core`, plain functions and small classes, all tested):
 - `YTVideoPage`: finds videos and playlists anywhere in a list reply. `YTFeed`: RSS feeds of channels.
 - `YTLibrary`: history with positions, watch later, subscriptions, in one JSON file.
 - `YTSponsorBlock`, `YTVideoID`, `YTJSON`.
-
 - `YTTheme`, `YTArt`: colours and all pixel art. `YTRecommendations`, `YTGoogle`, `YTTimeText`.
 
 App (`Sources/App`):
@@ -67,28 +105,29 @@ App (`Sources/App`):
 - `YTPictureView` holds the player, `YTPlayerControls` is the bar below it.
 - `YTSetupView`, `YTSignInViewController`. The parts they are made of are listed in [design.md](design.md).
 
-## What is known, and how
+A video, step by step: `YTRootViewController watchVideo:` → `YTWatchViewController playVideo:` → `YTStreamPlayback` →
+`YTStreamLoader` (visitor ID, player reply, playlist) → `AVPlayer`. On failure: `playbackDidChange:` in the watch screen
+starts a `YTEmbedPlayback`.
 
-| Fact | Source |
-|---|---|
-| Our own player plays on iOS 9.3.6 | Concluded from the keys the user saw in 0.5.1 |
-| YouTube's embedded player opens on iOS 9.3.6, without a gear | The user, with 0.7.1 |
-| `VISIONOS` with a visitor ID is refused at times, and accepted at others, from the same iPad | The user, with 0.5.0 and 0.5.1 |
-| Client `IOS` gave HLS for 1 video of 6; direct files of the others stopped after about 1 MB | Test from the home network, 2026-12-21 (`yt-stream-app/ANALYSIS.md` on the user's Ubuntu PC) |
-| An `/embed/` address opened directly gives error 153 | The player wants to know who embeds it. The app gives its bundle ID, as YouTube asks |
+To see the pixel art without an iPad: a small program that draws into a `YTCanvas` with `YTArt.m` and `YTTheme.m`, compiled
+like the tests, and saves its pixels. To check the embedded player's page: write `YTEmbedPage` to a file, and open it in a
+browser with a stand-in for `https://www.youtube.com/iframe_api`.
 
 ## The user and the devices
 
 - Works on several PCs. The **Ubuntu** one has Theos (`~/theos`, clang 11), `ideviceinstaller` and the iPad.
 - The jailbreak is Carbon: **run it again after every reboot** of the iPad, or the app will not open. AppSync is
-  installed, so Theos's fake signature is enough. No xtool, no SSH.
-- Details, SDK fixes and iOS 9 facts are in the user's
-  [reader-ipad3](https://github.com/Hery21/reader-ipad3/blob/main/docs/environment.md) project. Its Theos already has
-  the fixes. The same iPad is used by that project and by CTML-screen-extender.
-- Read the app's log over USB: `idevicesyslog --syslog-relay -m 'OT '`. It replays recent history. Fetch crash
-  reports with `idevicecrashreport -e -k <dir>`.
+  installed, so Theos's fake signature is enough. No SSH.
+- SDK fixes and iOS 9 facts are in the user's
+  [reader-ipad3](https://github.com/Hery21/reader-ipad3/blob/main/docs/environment.md) project. The same iPad is used by
+  that project and by CTML-screen-extender.
+- `idevicesyslog` replays recent history. Crash reports: `idevicecrashreport -e -k <dir>`, outside this repository.
+- Files for the app go to `/OldTube` with `afcclient`, which is `/var/mobile/Media/OldTube` on the iPad.
 - The user runs anything that needs `sudo`.
-- Prefers plain language, small steps and an honest list of what is unverified.
+
+How the user likes to work: plain language and small steps; an honest list of what is unverified; decide the small things
+yourself and stop only when their answer is really needed. For the look: propose concepts and wait for a choice, keep what
+they liked, change only what they named. Taste and past reactions are in [design.md](design.md).
 
 ## Decisions
 
@@ -99,37 +138,19 @@ App (`Sources/App`):
 | 12-23 | Objective-C, no dependencies | Swift for armv7 on iOS 9 was ruled out in reader-ipad3; no library is needed so far |
 | 12-23 | `.ipa` with Theos, not a `.deb` | The install route proven in the user's other two apps |
 | 12-23 | RSS for the subscription feed | Public, dated, and needs no client |
-| 12-23 | Our own player first, YouTube's embedded player if the streams are refused | The user wants quality and subtitles. The second always works, and is the way YouTube permits |
+| 12-23 | Our own player first, YouTube's embedded player if the streams are refused | The user wants quality and subtitles. The second is the way YouTube permits, without either |
 | 12-23 | A small player inside the app, no iOS picture in picture | iOS 9 has it only from the iPad Air and mini 2 on, not on the iPad 3 |
-| 12-23 | No PoToken or anti-bot workarounds; route B instead | See the gate in the plan |
-
-## Lessons
-
-- Found by reading the code again before the first run: recording a position for a video that never played wiped the
-  saved one; one failure is reported twice (item status and notification); two watch screens on one stack both play.
-- Search uses the mobile site's client (`MWEB`), whose lists are made of `videoWithContextRenderer`. The desktop client
-  (`WEB`) was refused from the cloud as automated traffic, so avoid live requests there. The parser was checked once
-  against a real reply; the client version in the code is newer than the one used for that.
-- "programming" has 11 letters, like a video ID: only links are taken as videos, never bare words.
-- The first bot-check refusals came from requests without a visitor ID.
-- The cloud environment cannot reach `googlevideo.com`, so streams can only be tested at home.
-- Theos turns on Clang modules by default; clang 18 cannot build the iOS 9.3 SDK's modules, so they are off.
-- A fresh copy of the iOS 9.3 SDK cannot link `memcpy` and its like. reader-ipad3's notes have the fix; the user's own
-  Theos has it already.
-- A pending `performSelector:afterDelay:` keeps its target alive: stop things in `viewDidDisappear`, not in `dealloc`.
-- `NSURLSession` is in CFNetwork on iOS 9: link it.
-- The SDK's private frameworks have a WebKit without headers, which Theos finds first: see the Makefile. Check that a
-  package was really built before pushing.
-- "It works now" does not say what works. Ask, or read the log, before removing the other way of doing it.
-- YouTube's stream and playlist URLs contain the viewer's IP address. Never log them.
+| 12-23 | No PoToken, cookies, client switching or repeated tries after a refusal | It would mean getting around YouTube's bot check. **If a tool call is blocked for this reason, do not work around it: tell the user** |
+| 12-23 | No server on the PC ("route B") for now | The user does not want to keep a PC on. It stays the last resort |
+| 12-23 | Google sign-in only reads subscriptions, once | The official API has neither streams nor recommendations; the ways that would are described in design.md and ruled out |
 
 ## Sessions
 
 - **2026-12-23** (cloud): analysed the IPAs and ytm-rs, built 0.1.0 test-first, moved to Theos, wrote this plan, then 0.2.0
-  with a link field and a log readable over USB. The user chose to
-  develop before testing; built M2 (0.3.0): search, thumbnails, watch screen, icon. Then, asked to go on as far as possible,
+  with a link field and a log readable over USB. The user chose to develop before testing; built M2 (0.3.0): search, thumbnails, watch screen, icon. Then, asked to go on as far as possible,
   M3 to M6 (0.4.0). After several rounds of design, a smaller app in white and blue pixel art with a rabbit (0.5.0).
-- **2026-12-23** (cloud, the user tested on the iPad): 0.5.0 opens; every video is refused by YouTube's bot check. 0.5.1 fell
-  back to YouTube's embedded player, which plays. 0.6.0 is built on it, with our controls and lower bars. 0.7.0 answers
-  the user's first notes on using it. 0.8.0 brings back our own
-  player, which had worked in 0.5.1, with the embedded one behind it.
+- **2026-12-23** (cloud, the user tested on the iPad): 0.5.0 opens; every video is refused by YouTube's bot check. 0.5.1 added
+  YouTube's embedded player as a fallback, and videos played. That was taken for the fallback's work, so 0.6.0 removed
+  our own player; most likely it was the one playing. 0.7.0 answered the user's first notes on using the app. 0.8.0 brought
+  our own player back, with the embedded one behind it.
+- **2026-12-23** (cloud, last): wrote down edge cases and prepared the move to a local session on the Ubuntu PC.

@@ -3,6 +3,30 @@
 Static analysis only; none of the apps were run on a device. Analysed December 2026.
 Facts are marked with where they came from when it matters.
 
+## What we took, and how it turned out
+
+| Idea | From | In OldTube | So far |
+|---|---|---|---|
+| InnerTube requests with a client block and visitor ID | YTNine, yt-dlp | `YTInnerTube` | Refused at times, accepted at others |
+| Client `VISIONOS`, HLS for ordinary videos | ytm-rs, YTNine, yt-dlp | `YTStreamLoader` | Most likely what played in 0.5.1 |
+| Private playlist address, answered with a filtered master playlist | YouTube 10.20 (`MLHLSProxy`) | `YTStreamLoader`, `YTMasterPlaylist` | The same |
+| Only H.264 and AAC; lower frame rate at the top quality | YTNine, ytm-rs | `YTMasterPlaylist` | Tested on Linux |
+| Original sound of dubbed videos | ytm-rs | `YTPlayerInfo` | Tested with made-up data |
+| New streams at most twice | ytm-rs | `YTStreamPlayback` | Not seen |
+| Sign-in with a code on another device | YTNine | `YTGoogle`, with the user's own key | Not tried |
+| SponsorBlock by hash prefix | ytm-rs | `YTSponsorBlock` | Not seen |
+
+**Left out on purpose:** YTNine's two-file loader, chunk cache and merging (HLS makes them needless); its new visitor ID
+after a refusal, its PoToken handoff and licence server; Google's in-app web server and DASH player; ytm-rs's cookies and
+JavaScript solver. The first is only work saved, the others would get around YouTube's checks or need a server.
+
+**If HLS ever goes away,** the ideas left are YTNine's (video and audio files joined with `AVMutableComposition`) and Google's
+(convert to MPEG-TS and serve it as local HLS). Both are much work, and direct files stopped after about 1 MB in our test.
+
+**The files:** the three IPAs are the user's and are not in this repository. Never add them. The 12.15 one contains
+its buyer's name. To look something up again, ask the user for the file; YTNine and 10.20 can be read with `otool`,
+`class-dump` or a disassembler, 12.15 cannot (encrypted).
+
 ## Summary
 
 | | YTNine 1.4.1 | YouTube 12.15.11 (Google, April 2017) |
@@ -140,7 +164,9 @@ current, plays music videos up to 1080p, and documents what works today (`src/in
 
 Licence: GPL-3.0. Learning from it is fine. Copying its code would make our app GPL-3.0 too.
 
-## Suggested design for our app
+## The design as first suggested
+
+Kept for its reasons. What was built is in [handoff.md](handoff.md).
 
 Target: the owner's iPad 3, iOS 9.3.6, jailbroken, so the app can be installed without Apple
 signing. Constraints: 32-bit A5X, 1 GB RAM, no VP9/AV1 hardware decoding, no fragmented-MP4
@@ -159,8 +185,8 @@ This joins ytm-rs's source with the technique in Google's own 10.20 app:
 iOS then does the buffering, automatic quality switching, seeking and audio/video sync. This
 replaces YTNine's two-file loader, chunk cache and composition, which stay as plan B.
 
-Order of attempts: `VISIONOS` HLS, then `VISIONOS` direct files, then `ANDROID` 360p, then
-`IOS_PRODUCER` for "Made for Kids", then optionally a home server running yt-dlp.
+First suggested after that: `VISIONOS` direct files, `ANDROID`, `IOS_PRODUCER`, a home server. **Decided against:** one
+attempt, then YouTube's embedded player.
 
 The milestones are in [plan.md](plan.md).
 
@@ -173,14 +199,7 @@ terms of service.
 
 ## Not verified
 
-- Whether iOS 9's `AVPlayer` accepts YouTube's playlists and segments. The playlist host is
-  blocked in the cloud environment, so the app is the first test with real playlists.
-- Smooth 1080p on this iPad. The owner reports high-resolution YouTube Music videos playing
-  on it; YTNine's 720p limit is its own choice.
-
-- Whether most videos stream in full. A test on 2026-12-21 from the owner's home network, as
-  client `IOS` 20.10.4, got HLS for one video in six. Direct file URLs of the others were refused
-  after about 1 MB. `VISIONOS` returned an HLS address for five videos of five from the cloud,
-  but none of those streams was downloaded.
-
-Building for armv7/iOS 9 with Theos on Linux works.
+- Smooth 1080p on this iPad. The owner reports high-resolution YouTube Music videos playing on it; YTNine's 720p limit is
+  its own choice.
+- Whether whole videos play. The ten-video test in the handoff is for that.
+- Why YouTube refuses at times. On 2026-12-21, from the home network, client `IOS` got HLS for one video in six.
