@@ -7,7 +7,7 @@
 #import "YTPlayerInfo.h"
 
 // A scheme AVFoundation cannot load by itself, so it asks this class for the playlist.
-static NSString *const PlaylistURL = @"ytplaylist://localhost/master.m3u8";
+static NSString *const PlaylistURLFormat = @"ytplaylist://localhost/%ld/master.m3u8";
 
 // Undocumented, but the only way to give AVPlayer's own requests a user agent.
 static NSString *const AssetHeadersKey = @"AVURLAssetHTTPHeaderFieldsKey";
@@ -53,7 +53,9 @@ static NSString *const AssetHeadersKey = @"AVURLAssetHTTPHeaderFieldsKey";
 - (AVURLAsset *)assetWithQuality:(NSInteger)quality {
     NSString *playlist = YTFilteredMasterPlaylist(self.originalPlaylist, quality, self.audioTrackID);
     self.servedPlaylist = [playlist dataUsingEncoding:NSUTF8StringEncoding];
-    AVURLAsset *asset = [AVURLAsset URLAssetWithURL:[NSURL URLWithString:PlaylistURL]
+    // Each quality has its own address, so that no playlist can be mistaken for another.
+    NSURL *url = [NSURL URLWithString:[NSString stringWithFormat:PlaylistURLFormat, (long)quality]];
+    AVURLAsset *asset = [AVURLAsset URLAssetWithURL:url
                                             options:@{ AssetHeadersKey : @{ @"User-Agent" : YTPlayerUserAgent() } }];
     [asset.resourceLoader setDelegate:self queue:dispatch_get_main_queue()];
     return asset;
