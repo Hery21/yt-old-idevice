@@ -1,45 +1,37 @@
 # Design
 
-**Status: fifth round, 2026-12-23. The user has not chosen yet. Do not build before they do.**
-
-First round, pastel objects: too childish and feminine. The user wants it more masculine, with the retro technology of the
-TVA in "Loki" and of the 2025 "Fantastic Four" film. By the TVA they mean **the TemPad: a black screen with orange line
-graphics, and a mascot like Miss Minutes**. Not the archive or the offices, as rounds two and four assumed. Take the mood,
-never the logos, characters or screens. Pixel art and deadpan humour stay.
+**Status: started afresh on 2026-12-23, after five rounds. The user has not chosen yet. Do not build before they do.**
 
 The user wants no stock iOS look anywhere: every bar, button, menu, list, pop-up and player control is ours, in their
-style, "Soft Pixel Nostalgia": 16/32-bit pixel art, soft Y2K colours, deadpan humour. Ordinary objects with tiny square
-eyes and straight mouths, never cute faces. Each project gets its own subject. CTML already has computer monitors with
-faces, so none here, and the present TV icon goes too.
+style, "Soft Pixel Nostalgia": 16/32-bit pixel art (40%), dreamy Y2K (30%), deadpan personality (20%), modern refinement
+(10%). CTML already has computer monitors with faces, so none here, and the present TV icon goes too.
 
-The second round decorated everything (wood, screws, dials): "too crowded". The third decorated nothing: "too plain".
-So: **one rich place per screen, the rest calm.**
+## Learned from the rounds so far
 
-## Direction: Orange Signal
+| Shown | The user said |
+|---|---|
+| Pastel objects with arms and legs, much pink and lavender | Too childish and feminine |
+| Screens drawn as machines of wood and metal | Terrible, too crowded |
+| Flat colour, type and one small object | Too plain |
+| A 1970s archive, then an orange and black display | Scrapped |
 
-The whole app is one retro display: black, with everything drawn in orange pixel lines. The richness comes from line
-diagrams, large numbers and a mascot, not from materials.
+So: grown-up proportions, blue, mint, cream and plum before pink; one illustrated part on each screen, clear and simple
+around it.
 
-**Mascot:** our own, not a clock and not a screen with a face. Proposed: a single frame of film with sprocket holes down
-both sides, tiny square eyes, a flat mouth and a stiff posture. It announces things and is not excited by any of them.
+## Concepts
 
-Now being asked, three versions of the same screen:
-
-1. **Pure signal:** thumbnails are orange and black too, and turn to full colour when touched.
-2. **Colour inside (recommended):** the interface is orange on black, the thumbnails keep their colours.
-3. **Two signals:** as 2, with powder blue for whatever is playing or new, from the Fantastic Four side.
-
-## What stays calm
-
-- Lines on black, not filled panels. One diagram and one mascot on a screen.
-- Two columns of large videos. While a video plays there is no mascot and no diagram.
+1. **Save Point (recommended).** The menu of a role-playing game that was never released. Videos are items in the
+   inventory. The character is a shopkeeper who has seen everything.
+2. **Block 7.** An apartment block at dusk. Every video is a lit window. The character is the water tank on the roof.
+3. **Sunday OS.** The desktop of a fictional operating system from 1999, on a slow Sunday. The character is the cursor.
+4. **Disc Club.** The display of a Y2K portable disc player. Videos are discs. The character is a disc.
 
 ## Rules for any concept
 
 - **Grid:** one art pixel is 2 x 2 points, which is 4 x 4 on the iPad 3's screen. The screen is 384 x 512 art pixels.
   Everything sits on that grid. Sprites are small PNGs enlarged with nearest neighbour.
-- **Colours:** black `#0B0806`, orange `#F58220`, pale orange `#FFD9A8` for titles, dim orange `#C46E26` for quiet text and
-  lines, deep brown `#2A1408` for the few filled areas. Perhaps powder blue `#8FB0BF` as a second signal.
+- **Colours:** plum ink `#3A2A4D`, night indigo `#241B36`, cream `#F6EBD9`, retro blue `#8CA8CE`, mint `#A9DCCB`, lavender
+  `#C3B4E6`. Dusty pink `#E6B4C2` only as a small accent. At most three of these lead on a screen.
 - **Shapes:** wide, plain rectangles with one stepped corner pixel.
 - **Depth:** only buttons have any: one darker step below. Pressed, they move down 1 pixel.
 - **Type:** a pixel font with Latin and Korean, free to include. Galmuri is the candidate: check its licence and which
