@@ -1,3 +1,0 @@
-#!/bin/sh
-# Makes the home screen notice that the app is gone.
-su mobile -c uicache || true

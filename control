@@ -1,8 +1,8 @@
 Package: io.github.hery21.oldtube
 Name: OldTube
-Version: @VERSION@
+Version: 0.1.0
 Architecture: iphoneos-arm
-Depends: firmware (>= 9.0), uikittools
+Depends: firmware (>= 9.0)
 Maintainer: Hery21
 Section: Multimedia
 Description: Plays YouTube videos on 32-bit iPads with iOS 9

@@ -183,5 +183,9 @@ terms of service.
 - Smooth 1080p on this iPad. The owner reports high-resolution YouTube Music videos playing
   on it; YTNine's 720p limit is its own choice.
 
-Solved: building for armv7/iOS 9 from Linux works (`scripts/setup-toolchain.sh`), without
-Theos itself.
+- Whether most videos stream in full. A test on 2026-12-21 from the owner's home network, as
+  client `IOS` 20.10.4, got HLS for one video in six. Direct file URLs of the others were refused
+  after about 1 MB. `VISIONOS` returned an HLS address for five videos of five from the cloud,
+  but none of those streams was downloaded.
+
+Building for armv7/iOS 9 with Theos on Linux works.

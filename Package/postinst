@@ -1,3 +1,0 @@
-#!/bin/sh
-# Makes the home screen notice the app.
-su mobile -c uicache || true

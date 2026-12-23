@@ -15,26 +15,33 @@ The reasoning is in [docs/ipa-analysis.md](docs/ipa-analysis.md).
 
 ## Build
 
-On x86-64 Ubuntu 24.04:
+Needs [Theos](https://theos.dev) with the iOS 9.3 SDK:
 
 ```bash
-scripts/setup-toolchain.sh
-make test
-make
+make package
 ```
 
-This creates `build/oldtube_<version>_iphoneos-arm.deb`.
+This creates an `.ipa` in `packages/`.
+
+## Test
+
+The core's tests run on Linux with clang, gcc and GNUstep (`gnustep-make`,
+`libgnustep-base-dev`):
+
+```bash
+make -C Tests
+```
 
 ## Install
 
-Open the `.deb` in Filza on the iPad and tap Install, or copy it over and run as root:
+Needs AppSync Unified on the iPad and libimobiledevice on the PC. Connect the iPad over USB:
 
 ```bash
-dpkg -i oldtube_0.1.0_iphoneos-arm.deb
+ideviceinstaller install packages/io.github.hery21.oldtube_0.1.0.ipa
 ```
 
 ## Layout
 
 - `Sources/Core`: logic in plain Foundation, tested on Linux with GNUstep.
 - `Sources/App`: UIKit and AVFoundation. Tested on the device only.
-- `Package`: app and Debian package metadata.
+- `Resources`, `control`: app and package metadata.
