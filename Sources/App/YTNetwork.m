@@ -1,6 +1,7 @@
 #import "YTNetwork.h"
 
 #import "YTInnerTube.h"
+#import "YTVideoPage.h"
 
 void YTSend(NSURLRequest *request, void (^completion)(NSData *data, NSError *error)) {
     void (^handler)(NSData *, NSURLResponse *, NSError *) = ^(NSData *data, NSURLResponse *response, NSError *error) {
@@ -14,4 +15,15 @@ void YTSend(NSURLRequest *request, void (^completion)(NSData *data, NSError *err
         dispatch_async(dispatch_get_main_queue(), ^{ completion(error ? nil : data, error); });
     };
     [[[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:handler] resume];
+}
+
+void YTLoadVideoPage(NSURLRequest *request, void (^completion)(YTVideoPage *page, NSError *error)) {
+    YTSend(request, ^(NSData *data, NSError *error) {
+        if (!data) return completion(nil, error);
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            NSError *pageError = nil;
+            YTVideoPage *page = YTVideoPageFromReply(data, &pageError);
+            dispatch_async(dispatch_get_main_queue(), ^{ completion(page, pageError); });
+        });
+    });
 }
