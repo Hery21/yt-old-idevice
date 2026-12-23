@@ -90,7 +90,8 @@ What we can reuse as ideas:
 
 - Method 1 is the simplest good player, but needs YouTube to supply HLS. yt-dlp notes that
   since July 2026 its web client gets HLS only with some logged-in or "trusted" sessions.
-  Live streams remain the main use.
+  The `visionos` client
+  does supply it according to ytm-rs (below), which makes this the preferred method.
 - Methods 2 + the converter suggest an alternative to YTNine's composition trick: convert
   H.264/AAC chunks to MPEG-TS on the device and serve them as local HLS. More work, but it
   would allow automatic quality switching. Keep it as a later option.
@@ -114,34 +115,73 @@ Live test from this cloud container: `search` worked; `player` answered "Sign in
 confirm you're not a bot" for `ANDROID`, `VISIONOS` and `ANDROID_VR`. That is common for
 datacenter addresses, so it does **not** show what a home connection gets.
 
+## ytm-rs (github.com/grapedjuice/ytm-rs, commit c750d7e, 2026-12-23)
+
+A desktop YouTube Music player in Rust, GPL-3.0. Read as source; not built or run. It is
+current, plays music videos up to 1080p, and documents what works today (`src/innertube.rs`,
+`src/hls.rs`, `src/video.rs`, `src/stream.rs`, `src/backend.rs`).
+
+- **Main client is `VISIONOS`**, as in yt-dlp: plain URLs, no signature solving, no PoToken.
+  It sends a `visitorData` value taken from a normal page load.
+- **The same reply has `hlsManifestUrl` for ordinary videos, not only live ones.** The code
+  reads H.264 variants from it as MPEG-TS (it checks for the 0x47 sync byte) and AAC as
+  separate packed-audio segments. Both formats are ones iOS 9's HLS player supports.
+- **Why it matters:** on some networks YouTube refuses the direct file URLs after the first
+  1 MiB. The project reports that HLS segments still play there.
+- **Known gaps:** `VISIONOS` refuses "Made for Kids" videos. For songs it falls back to
+  client `IOS_PRODUCER` (`92`, version 0.147.945).
+- **Fallback order after that** needs signed-in cookies, a JavaScript engine (QuickJS running
+  yt-dlp's solver) or yt-dlp itself: too heavy for the iPad, fine for a home server.
+- **Small lessons:** at equal height pick the lower frame rate; pick the original audio
+  track, since dubs can be listed first; on 403 fetch a fresh URL, at most twice; on
+  "not a bot", IPv6 sometimes works where IPv4 is refused; fetch files in 256 KB blocks with
+  `&range=a-b`.
+- **SponsorBlock** can be queried with only a 4-character hash prefix of the video ID.
+
+Licence: GPL-3.0. Learning from it is fine. Copying its code would make our app GPL-3.0 too.
+
 ## Suggested design for our app
 
 Target: the owner's iPad 3, iOS 9.3.6, jailbroken, so the app can be installed without Apple
-signing.
+signing. Constraints: 32-bit A5X, 1 GB RAM, no VP9/AV1 hardware decoding, no fragmented-MP4
+HLS (iOS 10+). Objective-C, UIKit, armv7, deployment target 9.0, system frameworks only.
 
-Constraints: iPad 3 has a 32-bit A5X and 1 GB RAM. No Swift UI frameworks, no VP9/AV1
-hardware decoding, and no fragmented-MP4 HLS (that arrived in iOS 10).
+### Playback: HLS first
 
-- Objective-C, UIKit, armv7, deployment target 9.0, system frameworks only.
-- Client table (names, versions, user agents, order) in a remotely updatable JSON file.
-  This is what breaks most often; YTNine hard-codes it and needs a new release each time.
-- `VISIONOS` first, `ANDROID` second.
-- Milestones:
-  1. Search, thumbnails, tap to play 360p progressive.
-  2. 480p/720p through resource loader + `AVMutableComposition`; H.264, prefer 30 fps.
-     Then try 1080p30 H.264. YTNine's 720p limit is its own choice, not proof of a hardware
-     limit; the owner reports high-resolution YouTube Music videos playing on this iPad.
-  3. Channels, playlists, local history and subscriptions (no Google account needed).
-- Fallback if on-device extraction stops working: a small home server running yt-dlp and
-  ffmpeg, sending ordinary HLS (MPEG-TS, H.264/AAC) to the same app.
+This joins ytm-rs's source with the technique in Google's own 10.20 app:
 
-Write this from scratch. YTNine is someone else's closed-source app: use it to learn the
-approach, not as a source of copied code, fonts, OAuth credentials or server endpoints.
-Using InnerTube this way is unofficial and against YouTube's terms of service.
+1. Ask `player` as `VISIONOS`; take `hlsManifestUrl`.
+2. Fetch the master playlist and rewrite it: keep `avc1` + AAC-LC, at most 1080p, prefer
+   30 fps, one original-language audio track.
+3. Hand it to `AVPlayer` through an `AVAssetResourceLoaderDelegate` with a private URL scheme.
+   Segments load straight from YouTube.
+
+iOS then does the buffering, automatic quality switching, seeking and audio/video sync. This
+replaces YTNine's two-file loader, chunk cache and composition, which stay as plan B.
+
+Order of attempts: `VISIONOS` HLS, then `VISIONOS` direct files, then `ANDROID` 360p, then
+`IOS_PRODUCER` for "Made for Kids", then optionally a home server running yt-dlp.
+
+### Milestones
+
+1. **Proof of playback:** a bare app that plays one hard-coded video through the steps above,
+   at 720p then 1080p30, with an on-screen log. This tests every open question at once.
+2. Search, thumbnails, tap to play, quality menu, background audio.
+3. Channels, playlists, local history and subscriptions, SponsorBlock.
+
+Keep client names, versions and order in a JSON file that can be replaced without
+reinstalling. This is what breaks most often.
+
+Write it from scratch. The IPAs are closed source: do not copy their code, fonts, OAuth
+credentials or server endpoints. Using InnerTube this way is unofficial and against YouTube's
+terms of service.
 
 ## Not verified
 
-- Playback on the actual iPad, including whether 720p60 is smooth on the A5X.
-- Whether `VISIONOS`/`ANDROID` answer on your home connection.
-- Building for armv7/iOS 9 from Linux with Theos (its repositories are reachable from
-  this environment; no build was attempted).
+- Whether `VISIONOS` answers on the owner's home connection (this cloud address gets the bot
+  check).
+- Whether iOS 9's `AVPlayer` accepts YouTube's playlists and segments as they are. It may need
+  a matching user agent, which `AVPlayer` does not officially let apps set.
+- Smooth 1080p30 on this iPad. The owner reports high-resolution YouTube Music videos playing
+  on it; YTNine's 720p limit is its own choice.
+- Building for armv7/iOS 9 from Linux with Theos.
