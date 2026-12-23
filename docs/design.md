@@ -1,6 +1,6 @@
 # Design
 
-**Status: second round of concepts, 2026-12-23. The user has not chosen yet. Do not build before they do.**
+**Status: third round of concepts, 2026-12-23. The user has not chosen yet. Do not build before they do.**
 
 The user saw a picture of the first round and found it too childish and feminine. They want it more masculine, with the
 retro technology of the TVA in "Loki" and of the 2025 "Fantastic Four" film. Take the mood of both, never their logos,
@@ -11,14 +11,25 @@ style, "Soft Pixel Nostalgia": 16/32-bit pixel art, soft Y2K colours, deadpan hu
 eyes and straight mouths, never cute faces. Each project gets its own subject. CTML already has computer monitors with
 faces, so none here, and the present TV icon goes too.
 
+The second round, screens drawn as machines of wood and metal, was "quite terrible" and "too crowded". So: **the
+interface is not an object.** No frames, screws, vents, dials, wood or metal. The period shows in colour, type and
+proportion, and in one small pixel object per screen.
+
 ## Concepts
 
-1. **The Archive (recommended).** From Last Rental: the tape archive of an office nobody remembers founding. Walnut,
-   steel drawers, amber screens. The character is a heavy archive tape.
-2. **Night Desk.** From Channel 0: a 1960s broadcast control room at 3 a.m. The pigeon stays, as the night engineer.
-3. **Flight Deck.** New, the most like Fantastic Four: the bridge of an optimistic 1960s spacecraft, used only to watch
-   videos. The character is a squat service robot.
-4. **Field Unit.** From Pocket Cart: a rugged portable recorder in a metal case. The character is the unit itself.
+1. **After Hours (recommended).** An office at night with one lamp on. Near-black brown, cream text, amber for the one
+   thing that matters. The object is a desk lamp.
+2. **Form 12-B.** The paperwork of a 1970s bureau. Cream page, dark type, thin rules, large numbers, one orange stamp.
+   The object is a rubber stamp.
+3. **Model One.** A 1960s space-age appliance, reduced to flat blocks. Powder blue and cream, one orange key. The object
+   is a small, squat robot.
+
+## Calm rules
+
+- At least half of a screen is empty. Two columns of large videos, not three of small ones.
+- Three colours on a screen: background, text, one accent. Thumbnails bring the rest.
+- Flat surfaces. No texture, no outline round everything, no shadow except on what can be pressed.
+- Pixels show in the type, icons and the one object, not in decoration.
 
 ## Rules for any concept
 
@@ -26,11 +37,11 @@ faces, so none here, and the present TV icon goes too.
   Everything sits on that grid. Sprites are small PNGs enlarged with nearest neighbour.
 - **Colours:** ink `#2A211C`, walnut `#6B4530`, cream `#E9DCC0`, burnt orange `#C8642B`, amber `#E0A23A`, olive
   `#6E7049`, petrol `#2F5D62`, powder blue `#8FB0BF`. No pink or lavender. Mostly dark or neutral, with one warm accent.
-- **Shapes:** heavy, wide and squared, with bevelled corners. Screws, vents, labels, switches. No arms, legs or blushes.
-- **Depth:** a 1-pixel ink outline, one lighter and one darker step inside. A pressed button moves down 1 pixel.
+- **Shapes:** wide, plain rectangles with one stepped corner pixel.
+- **Depth:** only buttons have any: one darker step below. Pressed, they move down 1 pixel.
 - **Type:** a pixel font with Latin and Korean, free to include. Galmuri is the candidate: check its licence and which
   scripts it covers. Text may use a grid twice as fine, because titles must stay readable.
-- **Thumbnails stay real photos,** in pixel frames. No pixelation filter.
+- **Thumbnails stay real photos,** without frames. No pixelation filter.
 - **Motion:** in steps, 4 to 6 frames, never eased. Nothing moves while a video plays.
 - **Humour:** one dry line where a screen would be empty or an error would show. The real reason always follows it.
 
