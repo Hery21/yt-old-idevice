@@ -2,6 +2,7 @@
 
 #import "YTInnerTube.h"
 #import "YTMasterPlaylist.h"
+#import "YTNetwork.h"
 
 // A scheme AVFoundation cannot load by itself, so it asks this class for the playlist.
 static NSString *const PlaylistURL = @"ytplaylist://localhost/master.m3u8";
@@ -63,19 +64,10 @@ static NSString *Variants(NSString *playlist) {
 }
 
 - (void)send:(NSURLRequest *)request completion:(void (^)(NSData *data, NSError *error))completion {
-    void (^finish)(NSData *, NSURLResponse *, NSError *) = ^(NSData *data, NSURLResponse *response, NSError *error) {
-        NSInteger status = [(NSHTTPURLResponse *)response statusCode];
-        self.log([NSString stringWithFormat:@"%@: HTTP %ld, %lu bytes", request.URL.host, (long)status,
-                                            (unsigned long)data.length]);
-        if (!error && status != 200) {
-            error = [NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorBadServerResponse userInfo:nil];
-        }
-        completion(error ? nil : data, error);
-    };
-    [[[NSURLSession sharedSession] dataTaskWithRequest:request
-                                     completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
-                                         dispatch_async(dispatch_get_main_queue(), ^{ finish(data, response, error); });
-                                     }] resume];
+    YTSend(request, ^(NSData *data, NSError *error) {
+        if (data) self.log([NSString stringWithFormat:@"%@ sent %lu bytes", request.URL.host, (unsigned long)data.length]);
+        completion(data, error);
+    });
 }
 
 #pragma mark - AVAssetResourceLoaderDelegate

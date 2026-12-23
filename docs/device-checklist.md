@@ -8,7 +8,7 @@ Before starting: Carbon active since the last reboot, Wi-Fi on.
 ## M1: Proof of playback
 
 - ☐ `ideviceinstaller install` succeeds and the app opens
-- ☐ The log shows `HTTP 200` for the visitor, player and playlist requests
+- ☐ The log shows bytes received for the visitor, player and playlist requests
 - ☐ "YouTube offers" lists variants, and "Playable here" keeps some of them
 - ☐ "Ready to play", then picture **and** sound
 - ☐ Plays past 3 minutes without a stream error
