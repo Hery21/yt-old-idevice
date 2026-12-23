@@ -18,7 +18,8 @@ void YTFillStepped(YTCanvas canvas, int x, int y, int width, int height, YTColor
 
 typedef enum {
     YTIconBack, YTIconSearch, YTIconSetup, YTIconKept, YTIconClose, YTIconPlay, YTIconPause, YTIconBackward,
-    YTIconForward, YTIconCount
+    YTIconForward,
+    YTIconExpand, YTIconShrink, YTIconMinimise, YTIconCount
 } YTIcon;
 
 int YTIconWidth(YTIcon icon);

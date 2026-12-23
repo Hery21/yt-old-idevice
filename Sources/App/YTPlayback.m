@@ -41,6 +41,7 @@ static NSString *HashPrefix(NSString *videoID) {
 @property (nonatomic, readwrite) double position;
 @property (nonatomic, readwrite) double duration;
 @property (nonatomic, copy, readwrite) NSString *failure;
+@property (nonatomic, copy, readwrite) NSString *qualityText;
 @property (nonatomic) YTEmbedState state;
 /// The player has answered.
 @property (nonatomic) BOOL ready;
@@ -60,6 +61,7 @@ static NSString *HashPrefix(NSString *videoID) {
     _speed = 1;
     _usesOurControls = YES;
     _state = YTEmbedUnstarted;
+    _qualityText = YTEmbedQualityText(nil);
 
     YTMessageHandler *handler = [[YTMessageHandler alloc] init];
     __weak typeof(self) weakSelf = self;
@@ -181,6 +183,7 @@ static NSString *HashPrefix(NSString *videoID) {
     } else if ([event isEqual:@"error"]) {
         [self fail:YTEmbedProblem([message[@"code"] integerValue])];
     } else if ([event isEqual:@"state"]) {
+        self.qualityText = YTEmbedQualityText(message[@"quality"]);
         [self playerIsAt:[message[@"time"] doubleValue] of:[message[@"duration"] doubleValue] state:[message[@"state"] intValue]];
         [self useTitle:message[@"title"] channel:message[@"channel"]];
     }

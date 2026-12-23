@@ -21,6 +21,8 @@ static void ShowsEitherControls(void) {
     NSString *ours = YTEmbedPage(@"a_z-KE1bpKQ", 61.7, YES, NO, Origin()), *theirs = YTEmbedPage(@"a_z-KE1bpKQ", 0, NO, NO, Origin());
     YTAssert(Has(ours, @"&amp;start=61"));
     YTAssert(Has(ours, @"&amp;controls=0") && !Has(theirs, @"&amp;controls=0"));
+    // Its full-screen key would do nothing in our app, which has its own.
+    YTAssert(Has(theirs, @"&amp;fs=0"));
     // Both report what they do, so that the position is kept.
     YTAssert(Has(ours, @"https://www.youtube.com/iframe_api") && Has(theirs, @"https://www.youtube.com/iframe_api"));
 }
@@ -37,6 +39,14 @@ static void RefusesWhatIsNotAnID(void) {
     }
 }
 
+static void NamesTheQualityYouTubeChose(void) {
+    YTAssertEqual(YTEmbedQualityText(@"hd720"), @"Auto (720p)");
+    YTAssertEqual(YTEmbedQualityText(@"large"), @"Auto (480p)");
+    YTAssertEqual(YTEmbedQualityText(@"tiny"), @"Auto (144p)");
+    YTAssertEqual(YTEmbedQualityText(@"unknown"), @"Auto");
+    YTAssertEqual(YTEmbedQualityText(nil), @"Auto");
+}
+
 static void ExplainsProblems(void) {
     YTAssertEqual(YTEmbedProblem(150), YTEmbedProblem(101));
     YTAssert(Has(YTEmbedProblem(101), @"only"));
@@ -49,5 +59,6 @@ void YTRunEmbedTests(void) {
     ShowsEitherControls();
     ShowsSubtitlesIfWanted();
     RefusesWhatIsNotAnID();
+    NamesTheQualityYouTubeChose();
     ExplainsProblems();
 }

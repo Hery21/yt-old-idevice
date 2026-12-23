@@ -19,6 +19,14 @@ UIFont *YTQuietFont(void) {
     return PixelFont(@"Galmuri9-Regular", 20);
 }
 
+UIFont *YTSmallTitleFont(void) {
+    return PixelFont(@"Galmuri11-Bold", 18);
+}
+
+UIFont *YTSmallQuietFont(void) {
+    return PixelFont(@"Galmuri9-Regular", 15);
+}
+
 @implementation YTLabel
 
 + (instancetype)labelWithFont:(UIFont *)font color:(YTColor)color {

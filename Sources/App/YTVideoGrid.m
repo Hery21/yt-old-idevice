@@ -10,7 +10,8 @@
 #import "YTVideoPage.h"
 
 static NSString *const CellID = @"video";
-static const CGFloat Spacing = 16;
+/// Around the videos and between them, in art pixels.
+static const CGFloat Spacing = 16, Gap = 10;
 
 @interface YTVideoGrid () <UICollectionViewDataSource, UICollectionViewDelegateFlowLayout>
 @property (nonatomic, strong) UICollectionView *collectionView;
@@ -29,9 +30,7 @@ static const CGFloat Spacing = 16;
     if (!self) return nil;
     YTTheme theme = YTCurrentTheme();
     UICollectionViewFlowLayout *layout = [[UICollectionViewFlowLayout alloc] init];
-    layout.sectionInset = UIEdgeInsetsMake(YTPoints(2), YTPoints(Spacing), YTPoints(Spacing), YTPoints(Spacing));
-    layout.minimumInteritemSpacing = YTPoints(Spacing);
-    layout.minimumLineSpacing = YTPoints(4);
+    layout.minimumInteritemSpacing = layout.minimumLineSpacing = YTPoints(Gap);
     _collectionView = [[UICollectionView alloc] initWithFrame:self.bounds collectionViewLayout:layout];
     _collectionView.backgroundColor = YTUIColor(theme.background);
     _collectionView.showsVerticalScrollIndicator = NO;
@@ -59,6 +58,12 @@ static const CGFloat Spacing = 16;
     self.lineLabel.frame = YTArtRect(Spacing, middle - 20, width - 2 * Spacing, 16);
     CGSize reasonSize = [self.reasonLabel sizeThatFits:CGSizeMake(YTPoints(width - 4 * Spacing), CGFLOAT_MAX)];
     self.reasonLabel.frame = YTArtRect(2 * Spacing, middle, width - 4 * Spacing, ceil(reasonSize.height / 2));
+}
+
+- (void)setInList:(BOOL)inList {
+    if (inList == _inList) return;
+    _inList = inList;
+    [self.collectionView reloadData];
 }
 
 #pragma mark - Content
@@ -122,7 +127,7 @@ static const CGFloat Spacing = 16;
 
 - (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
     YTVideoCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:CellID forIndexPath:indexPath];
-    [cell showVideo:self.videos[(NSUInteger)indexPath.item]];
+    [cell showVideo:self.videos[(NSUInteger)indexPath.item] inList:self.inList];
     return cell;
 }
 
@@ -137,9 +142,21 @@ static const CGFloat Spacing = 16;
                     layout:(UICollectionViewLayout *)layout
     sizeForItemAtIndexPath:(NSIndexPath *)indexPath {
     CGFloat total = YTArtPixels(collectionView.bounds.size.width);
-    CGFloat columns = total > 400 ? 3 : 2;
-    CGFloat width = YTPoints(floor((total - Spacing * (columns + 1)) / columns));
-    return CGSizeMake(width, [YTVideoCell heightForWidth:width]);
+    CGFloat columns = self.inList ? 1 : total > 400 ? 4 : 3;
+    CGFloat width = YTPoints(floor((total - 2 * [self marginForWidth:total] - Gap * (columns - 1)) / columns));
+    return CGSizeMake(width, [YTVideoCell heightForWidth:width inList:self.inList]);
+}
+
+- (UIEdgeInsets)collectionView:(UICollectionView *)collectionView
+                        layout:(UICollectionViewLayout *)layout
+        insetForSectionAtIndex:(NSInteger)section {
+    CGFloat margin = YTPoints([self marginForWidth:YTArtPixels(collectionView.bounds.size.width)]);
+    return UIEdgeInsetsMake(YTPoints(2), margin, YTPoints(Spacing), margin);
+}
+
+/// A narrow list, beside the player, has little room to give away.
+- (CGFloat)marginForWidth:(CGFloat)width {
+    return width < 250 ? 8 : Spacing;
 }
 
 - (void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath {

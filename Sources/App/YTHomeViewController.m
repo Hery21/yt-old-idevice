@@ -12,7 +12,6 @@
 #import "YTVideo.h"
 #import "YTVideoGrid.h"
 #import "YTVideoID.h"
-#import "YTWatchViewController.h"
 
 typedef NS_ENUM(NSInteger, YTHomeMode) { YTHomeForYou, YTHomeKept, YTHomeSearch };
 
@@ -70,7 +69,7 @@ static const NSTimeInterval ForYouLifetime = 30 * 60;
     [self.searchBox addSubview:self.searchField];
 
     self.grid = [[YTVideoGrid alloc] init];
-    self.grid.select = ^(YTVideo *video) { [weakSelf watchVideo:video]; };
+    self.grid.select = ^(YTVideo *video) { weakSelf.watch(video); };
     self.grid.hold = ^(YTVideo *video) { YTShowVideoMenu(video, weakSelf.view); };
     self.grid.poseDidChange = ^(YTPose pose) {
         weakSelf.pose = pose;
@@ -105,6 +104,10 @@ static const NSTimeInterval ForYouLifetime = 30 * 60;
 
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
+    [self refresh];
+}
+
+- (void)refresh {
     if (self.mode == YTHomeKept) [self showKept];
     BOOL old = !self.forYouDate || -self.forYouDate.timeIntervalSinceNow > ForYouLifetime;
     if (self.mode == YTHomeForYou && (old || self.grid.empty)) [self showForYou];
@@ -116,6 +119,7 @@ static const NSTimeInterval ForYouLifetime = 30 * 60;
     self.searchBox.hidden = mode != YTHomeSearch;
     self.titleLabel.hidden = mode == YTHomeSearch;
     self.titleLabel.text = mode == YTHomeKept ? @"Kept" : @"For you";
+    self.grid.inList = mode == YTHomeSearch;
     [self.searchField resignFirstResponder];
     [self.view setNeedsLayout];
 }
@@ -149,6 +153,7 @@ static const NSTimeInterval ForYouLifetime = 30 * 60;
 
 - (void)startSearch {
     self.mode = YTHomeSearch;
+    [self.grid showVideos:nil line:@"What are you looking for?" reason:nil failed:NO];
     [self.searchField becomeFirstResponder];
 }
 
@@ -158,7 +163,7 @@ static const NSTimeInterval ForYouLifetime = 30 * 60;
     if (videoID) {
         YTVideo *video = [[YTVideo alloc] init];
         video.videoID = videoID;
-        [self watchVideo:video];
+        self.watch(video);
     } else {
         [self.grid loadRequest:YTSearchRequest(textField.text)];
     }
@@ -166,11 +171,6 @@ static const NSTimeInterval ForYouLifetime = 30 * 60;
 }
 
 #pragma mark - Other screens
-
-- (void)watchVideo:(YTVideo *)video {
-    [self.searchField resignFirstResponder];
-    [self.navigationController pushViewController:[[YTWatchViewController alloc] initWithVideo:video] animated:NO];
-}
 
 - (void)showSetup {
     [self.searchField resignFirstResponder];

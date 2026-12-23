@@ -11,7 +11,8 @@ static NSString *const Script =
     @"function report(){if(!player||!player.getCurrentTime)return;"
     @"var data=player.getVideoData?player.getVideoData():{};"
     @"send({event:'state',time:player.getCurrentTime()||0,duration:player.getDuration()||0,state:player.getPlayerState(),"
-    @"title:data.title||'',channel:data.author||''});}"
+    @"title:data.title||'',channel:data.author||'',"
+    @"quality:player.getPlaybackQuality?player.getPlaybackQuality():''});}"
     @"function onYouTubeIframeAPIReady(){player=new YT.Player('player',{events:{"
     @"onReady:function(){send({event:'ready'});player.playVideo();setInterval(report,500);},"
     @"onStateChange:report,"
@@ -27,7 +28,7 @@ NSString *YTEmbedPage(NSString *videoID, double start, BOOL ownControls, BOOL su
     if ([videoID length] != 11 || [[videoID stringByTrimmingCharactersInSet:letters] length]) return nil;
 
     NSString *source = [NSString stringWithFormat:
-        @"https://www.youtube.com/embed/%@?enablejsapi=1&amp;playsinline=1&amp;autoplay=1&amp;rel=0&amp;start=%ld%@%@&amp;origin=%@",
+        @"https://www.youtube.com/embed/%@?enablejsapi=1&amp;playsinline=1&amp;autoplay=1&amp;rel=0&amp;fs=0&amp;start=%ld%@%@&amp;origin=%@",
         videoID, (long)start, ownControls ? @"&amp;controls=0" : @"",
         subtitles ? @"&amp;cc_load_policy=1" : @"", [origin absoluteString]];
     return [NSString stringWithFormat:
@@ -45,4 +46,10 @@ NSString *YTEmbedProblem(NSInteger code) {
         case 150: return @"Its owner allows it only on YouTube itself. Hold it in a list to open it in Safari.";
         default: return [NSString stringWithFormat:@"YouTube's player reports error %ld.", (long)code];
     }
+}
+
+NSString *YTEmbedQualityText(NSString *quality) {
+    NSDictionary *lines = @{ @"tiny" : @"144", @"small" : @"240", @"medium" : @"360", @"large" : @"480", @"hd720" : @"720", @"hd1080" : @"1080" };
+    NSString *known = quality ? [lines objectForKey:quality] : nil;
+    return known ? [NSString stringWithFormat:@"Auto (%@p)", known] : @"Auto";
 }

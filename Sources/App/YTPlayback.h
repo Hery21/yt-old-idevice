@@ -30,6 +30,8 @@
 /// 0 for live video, or before it is known.
 @property (nonatomic, readonly) double duration;
 @property (nonatomic, readonly, getter=isPlaying) BOOL playing;
+/// What YouTube chose, such as "Auto (720p)". Apps cannot choose it.
+@property (nonatomic, copy, readonly) NSString *qualityText;
 /// There is no player to see yet.
 @property (nonatomic, readonly, getter=isLoading) BOOL loading;
 /// Why the video does not play, or nil.

@@ -4,9 +4,11 @@
 
 @class YTVideo;
 
-/// Videos in two columns, or three in landscape. It loads more while scrolling.
+/// Videos in three columns, or four in landscape, or in a list. It loads more while scrolling.
 @interface YTVideoGrid : UIView
 
+/// One below the other, with the text beside the picture.
+@property (nonatomic) BOOL inList;
 @property (nonatomic, copy) void (^select)(YTVideo *video);
 /// The user held a finger on a video.
 @property (nonatomic, copy) void (^hold)(YTVideo *video);

@@ -2,8 +2,8 @@
 
 @class YTVideo;
 
-/// A video in a grid: picture with its length, title and channel.
+/// A video: picture with its length, title and details. They stand below the picture in a grid, and beside it in a list.
 @interface YTVideoCell : UICollectionViewCell
-+ (CGFloat)heightForWidth:(CGFloat)width;
-- (void)showVideo:(YTVideo *)video;
++ (CGFloat)heightForWidth:(CGFloat)width inList:(BOOL)inList;
+- (void)showVideo:(YTVideo *)video inList:(BOOL)inList;
 @end
