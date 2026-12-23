@@ -2,17 +2,30 @@
 
 #import <AVFoundation/AVFoundation.h>
 
+#import "YTHomeViewController.h"
 #import "YTInnerTube.h"
-#import "YTLibraryViewController.h"
-#import "YTSearchViewController.h"
 #import "YTSettings.h"
-#import "YTSettingsViewController.h"
-#import "YTSubscriptionsViewController.h"
 #import "YTVideo.h"
 #import "YTVideoID.h"
 
 /// Can be replaced over USB if YouTube stops accepting the built-in clients. See the README.
 static NSString *const ClientsPath = @"/var/mobile/Media/OldTube/clients.json";
+
+/// Shows no bar of its own, and leaves the status bar to its screens.
+@interface YTNavigationController : UINavigationController
+@end
+
+@implementation YTNavigationController
+
+- (UIViewController *)childViewControllerForStatusBarStyle {
+    return self.topViewController;
+}
+
+- (UIViewController *)childViewControllerForStatusBarHidden {
+    return self.topViewController;
+}
+
+@end
 
 @implementation YTAppDelegate
 
@@ -24,45 +37,20 @@ static NSString *const ClientsPath = @"/var/mobile/Media/OldTube/clients.json";
     if (clients) NSLog(@"OT clients.json is %@", YTUseClients(clients) ? @"in use" : @"unusable, so it is ignored");
 
     self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
-    self.window.rootViewController = [self tabs];
+    [self makeScreens];
     [self.window makeKeyAndVisible];
     [[NSNotificationCenter defaultCenter] addObserver:self
-                                             selector:@selector(themeDidChange)
+                                             selector:@selector(makeScreens)
                                                  name:YTThemeDidChangeNotification
                                                object:nil];
     return YES;
 }
 
-- (UITabBarController *)tabs {
-    UIBarStyle barStyle = YTSetting(YTDarkThemeKey) ? UIBarStyleBlack : UIBarStyleDefault;
-    NSArray *screens = @[
-        [[YTSearchViewController alloc] init], [[YTSubscriptionsViewController alloc] init],
-        [[YTLibraryViewController alloc] init], [[YTSettingsViewController alloc] init]
-    ];
-    NSArray *titles = @[ @"Search", @"Subscriptions", @"Library", @"Settings" ];
-    NSMutableArray *navigations = [NSMutableArray array];
-    [screens enumerateObjectsUsingBlock:^(UIViewController *screen, NSUInteger index, BOOL *stop) {
-        screen.navigationItem.title = titles[index];
-        UINavigationController *navigation = [[UINavigationController alloc] initWithRootViewController:screen];
-        navigation.navigationBar.barStyle = barStyle;
-        // Titles only: iOS 9 has no public icons for these, and text is clear.
-        navigation.tabBarItem = [[UITabBarItem alloc] initWithTitle:titles[index] image:nil tag:(NSInteger)index];
-        [navigation.tabBarItem setTitleTextAttributes:@{ NSFontAttributeName : [UIFont systemFontOfSize:17] }
-                                             forState:UIControlStateNormal];
-        navigation.tabBarItem.titlePositionAdjustment = UIOffsetMake(0, -12);
-        [navigations addObject:navigation];
-    }];
-    UITabBarController *tabs = [[UITabBarController alloc] init];
-    tabs.viewControllers = navigations;
-    tabs.tabBar.barStyle = barStyle;
-    return tabs;
-}
-
-/// Makes all screens anew, in the new colours, and returns to the settings.
-- (void)themeDidChange {
-    UITabBarController *tabs = [self tabs];
-    tabs.selectedIndex = tabs.viewControllers.count - 1;
-    self.window.rootViewController = tabs;
+/// Also after the theme has changed, because screens read its colours only once.
+- (void)makeScreens {
+    UINavigationController *navigation = [[YTNavigationController alloc] initWithRootViewController:[[YTHomeViewController alloc] init]];
+    navigation.navigationBarHidden = YES;
+    self.window.rootViewController = navigation;
 }
 
 /// Opens links such as oldtube://youtu.be/<id>, or any YouTube link with "oldtube:" before it.
@@ -71,12 +59,9 @@ static NSString *const ClientsPath = @"/var/mobile/Media/OldTube/clients.json";
     if (!videoID) return NO;
     YTVideo *video = [[YTVideo alloc] init];
     video.videoID = videoID;
-    UITabBarController *tabs = (UITabBarController *)self.window.rootViewController;
-    // Closes any video that is playing, in whichever tab.
-    for (UINavigationController *navigation in tabs.viewControllers) [navigation popToRootViewControllerAnimated:NO];
-    tabs.selectedIndex = 0;
-    UINavigationController *navigation = tabs.viewControllers.firstObject;
-    [navigation.viewControllers.firstObject watchVideos:@[ video ] from:0];
+    UINavigationController *navigation = (UINavigationController *)self.window.rootViewController;
+    [navigation popToRootViewControllerAnimated:NO];
+    [navigation.viewControllers.firstObject watchVideo:video];
     return YES;
 }
 

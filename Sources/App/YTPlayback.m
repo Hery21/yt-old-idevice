@@ -41,10 +41,11 @@ static NSString *HashPrefix(NSString *videoID) {
 /// Where to go once the item is ready.
 @property (nonatomic) double startPosition;
 /// The last known position. A failed item no longer tells.
-@property (nonatomic) double position;
+@property (nonatomic, readwrite) double position;
 @property (nonatomic) double positionAtReload;
 @property (nonatomic) NSUInteger reloads;
 @property (nonatomic) NSUInteger ticks;
+@property (nonatomic) BOOL failed;
 @property (nonatomic, strong) id timeObserver;
 @property (nonatomic, strong) MPMediaItemArtwork *artwork;
 @property (nonatomic, copy) NSDictionary<NSString *, id> *remoteTargets;
@@ -81,8 +82,35 @@ static NSString *HashPrefix(NSString *videoID) {
     [MPNowPlayingInfoCenter defaultCenter].nowPlayingInfo = nil;
 }
 
+- (BOOL)isPlaying {
+    return self.player.rate != 0;
+}
+
+- (BOOL)isWaiting {
+    AVPlayerItem *item = self.player.currentItem;
+    if (self.failed) return NO;
+    if (item.status != AVPlayerItemStatusReadyToPlay) return YES;
+    return self.skipping || (self.playing && item.playbackBufferEmpty);
+}
+
+- (double)duration {
+    return CMTimeGetSeconds(self.player.currentItem.duration);
+}
+
+- (void)togglePlaying {
+    if (self.failed) {
+        self.failed = NO;
+        self.reloads = 0;
+        [self loadAtPosition:self.position];
+        return [self.delegate playbackDidChange:self];
+    }
+    if (self.playing) return [self.player pause];
+    if (self.position >= self.duration - 1) [self seekTo:0];
+    self.player.rate = self.speed;
+}
+
 - (void)log:(NSString *)line {
-    // With a prefix, so that `idevicesyslog -m "OT "` finds every line.
+    // With a prefix, so that `idevicesyslog -m 'OT '` finds every line.
     NSLog(@"OT %@", line);
     [self.delegate playback:self log:line];
 }
@@ -102,8 +130,8 @@ static NSString *HashPrefix(NSString *videoID) {
         if (!strongSelf || !weakLoader || weakLoader != strongSelf.loader) return;
         if (!info) return [strongSelf fail:error];
         [strongSelf useInfo:info];
-        [strongSelf playItem];
         [strongSelf.delegate playbackDidLoad:strongSelf];
+        [strongSelf playItem];
     }];
 }
 
@@ -131,6 +159,7 @@ static NSString *HashPrefix(NSString *videoID) {
 }
 
 - (void)fail:(NSError *)error {
+    self.failed = YES;
     [self log:[@"FAILED: " stringByAppendingString:Describe(error)]];
     [self.delegate playback:self didFailWithError:error];
 }
@@ -197,6 +226,7 @@ static NSString *HashPrefix(NSString *videoID) {
 
 - (void)itemIsReady {
     [self log:@"Ready to play"];
+    [self.delegate playbackDidLoad:self];
     double position = self.startPosition;
     self.startPosition = 0;
     if (position > 0) [self seekTo:position];
@@ -204,9 +234,10 @@ static NSString *HashPrefix(NSString *videoID) {
 }
 
 - (void)rateDidChange {
-    // The player's own play button always starts at normal speed.
+    // The lock screen's play button always starts at normal speed.
     if (self.player.rate == 1 && self.speed != 1) self.player.rate = self.speed;
     [self updateNowPlaying];
+    [self.delegate playbackDidChange:self];
 }
 
 - (void)itemDidEnd:(NSNotification *)notification {
@@ -241,6 +272,7 @@ static NSString *HashPrefix(NSString *videoID) {
     self.position = CMTimeGetSeconds(item.currentTime);
     if (self.position > self.positionAtReload + ProvenAfter) self.reloads = 0;
     [self.delegate playback:self showSubtitle:YTCueTextAt(self.cues, self.position)];
+    [self.delegate playbackDidChange:self];
 
     double target = YTSkipTarget(self.skipSegments, self.position);
     if (target > 0 && self.player.rate != 0) {
@@ -253,8 +285,10 @@ static NSString *HashPrefix(NSString *videoID) {
 }
 
 - (void)seekTo:(double)position {
+    if (self.player.currentItem.status != AVPlayerItemStatusReadyToPlay) return;
     self.position = position;
     self.skipping = YES;
+    [self.delegate playbackDidChange:self];
     __weak typeof(self) weakSelf = self;
     [self.player seekToTime:CMTimeMakeWithSeconds(position, 600)
               toleranceBefore:kCMTimeZero
@@ -263,6 +297,7 @@ static NSString *HashPrefix(NSString *videoID) {
                 dispatch_async(dispatch_get_main_queue(), ^{
                     weakSelf.skipping = NO;
                     [weakSelf updateNowPlaying];
+                    if (weakSelf) [weakSelf.delegate playbackDidChange:weakSelf];
                 });
             }];
 }
@@ -281,7 +316,7 @@ static NSString *HashPrefix(NSString *videoID) {
     // A live video's duration is not a number, which the library understands.
     [YTSharedLibrary() recordVideo:self.video
                           position:self.position
-                          duration:CMTimeGetSeconds(self.player.currentItem.duration)];
+                          duration:self.duration];
 }
 
 #pragma mark - Subtitles and sponsors
@@ -363,7 +398,7 @@ static NSString *HashPrefix(NSString *videoID) {
     [info setValue:self.artwork forKey:MPMediaItemPropertyArtwork];
     info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = @(self.position);
     info[MPNowPlayingInfoPropertyPlaybackRate] = @(self.player.rate);
-    double duration = CMTimeGetSeconds(self.player.currentItem.duration);
+    double duration = self.duration;
     if (isfinite(duration)) info[MPMediaItemPropertyPlaybackDuration] = @(duration);
     [MPNowPlayingInfoCenter defaultCenter].nowPlayingInfo = info;
 }

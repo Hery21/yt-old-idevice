@@ -1,243 +1,282 @@
 #import "YTWatchViewController.h"
 
-#import <AVKit/AVKit.h>
-
-#import "YTChannelViewController.h"
+#import "YTForYou.h"
 #import "YTInnerTube.h"
+#import "YTKey.h"
+#import "YTLabel.h"
 #import "YTLibrary.h"
-#import "YTMenu.h"
+#import "YTPictureView.h"
 #import "YTPlayback.h"
-#import "YTPlayerInfo.h"
+#import "YTPlayerControls.h"
 #import "YTSettings.h"
 #import "YTVideo.h"
-#import "YTVideoListViewController.h"
+#import "YTVideoGrid.h"
+
+/// How long the bar stays in full screen after it was used.
+static const NSTimeInterval BarTime = 4;
 
 @interface YTWatchViewController () <YTPlaybackDelegate>
-@property (nonatomic, copy) NSArray<YTVideo *> *videos;
-@property (nonatomic) NSUInteger index;
+@property (nonatomic, strong) YTVideo *video;
 @property (nonatomic, strong) YTPlayback *playback;
-@property (nonatomic, strong) AVPlayerViewController *playerController;
-@property (nonatomic, strong) NSLayoutConstraint *portraitPlayerShape;
-@property (nonatomic, strong) UILabel *subtitleLabel;
-@property (nonatomic, strong) UIStackView *detailsView;
-@property (nonatomic, strong) UILabel *titleLabel;
-@property (nonatomic, strong) UILabel *messageLabel;
-@property (nonatomic, strong) UIButton *channelButton;
-@property (nonatomic, strong) UIButton *subscribeButton;
-@property (nonatomic, strong) UIButton *watchLaterButton;
-@property (nonatomic, strong) YTVideoListViewController *relatedList;
+@property (nonatomic, copy) NSString *failure;
+@property (nonatomic, strong) UIView *topBar;
+@property (nonatomic, strong) YTKey *backKey;
+@property (nonatomic, strong) YTPictureView *pictureView;
+/// One in the user's theme for portrait, and a dark one for full screen.
+@property (nonatomic, strong) YTPlayerControls *controls, *fullScreenControls;
+@property (nonatomic, strong) YTLabel *titleLabel, *detailsLabel, *nextLabel;
+@property (nonatomic, strong) YTKey *keepKey, *followKey;
+@property (nonatomic, strong) UIView *line;
+@property (nonatomic, strong) YTVideoGrid *grid;
 @property (nonatomic, strong) UITextView *logView;
-@property (nonatomic) BOOL showsLog;
+/// Wanted by the user in portrait.
+@property (nonatomic) BOOL prefersFullScreen;
+@property (nonatomic) BOOL barIsHidden;
 @end
 
 @implementation YTWatchViewController
 
-- (instancetype)initWithVideos:(NSArray<YTVideo *> *)videos startingAt:(NSUInteger)index {
+- (instancetype)initWithVideo:(YTVideo *)video {
     self = [super initWithNibName:nil bundle:nil];
-    if (self) {
-        _videos = [videos copy];
-        _index = index;
-        self.hidesBottomBarWhenPushed = YES;
-    }
+    if (self) _video = video;
     return self;
 }
 
 - (void)dealloc {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
-    [_playback stop];
 }
 
 #pragma mark - Views
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.view.backgroundColor = YTBackgroundColor();
-    self.navigationItem.rightBarButtonItems = @[
-        [self barItem:@"Log" action:@selector(toggleLog)],
-        [self barItem:@"Subtitles" action:@selector(chooseSubtitles:)],
-        [self barItem:@"Speed" action:@selector(chooseSpeed:)],
-        [self barItem:@"Quality" action:@selector(chooseQuality:)],
-    ];
-    [self makePlayer];
-    [self makeDetails];
-    [self makeRelatedList];
+    YTTheme theme = YTCurrentTheme();
+    self.view.backgroundColor = YTUIColor(theme.background);
+
+    self.topBar = [[UIView alloc] init];
+    self.topBar.backgroundColor = YTUIColor(theme.bar);
+    self.pictureView = [[YTPictureView alloc] init];
+    [self.pictureView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(didTapPicture)]];
+    self.controls = [self controlsWithTheme:theme];
+    self.fullScreenControls = [self controlsWithTheme:YTThemeWithID(YTThemeDenim)];
+    self.backKey = [YTKey keyWithIcon:YTIconBack name:@"Back" target:self action:@selector(goBack)];
+    self.titleLabel = [YTLabel labelWithFont:YTTitleFont() color:theme.text];
+    self.titleLabel.numberOfLines = 2;
+    self.detailsLabel = [YTLabel labelWithFont:YTQuietFont() color:theme.quietText];
+    self.keepKey = [YTKey keyWithTitle:@"Keep" target:self action:@selector(toggleKept)];
+    self.followKey = [YTKey keyWithTitle:@"Follow" target:self action:@selector(toggleFollowed)];
+    self.line = [[UIView alloc] init];
+    self.line.backgroundColor = YTUIColor(theme.track);
+    self.nextLabel = [YTLabel labelWithFont:YTTitleFont() color:theme.text];
+
+    __weak typeof(self) weakSelf = self;
+    self.grid = [[YTVideoGrid alloc] init];
+    self.grid.select = ^(YTVideo *video) { [weakSelf playVideo:video]; };
+    self.grid.hold = ^(YTVideo *video) { YTShowVideoMenu(video, weakSelf.view); };
 
     self.logView = [[UITextView alloc] init];
     self.logView.editable = NO;
     self.logView.font = [UIFont fontWithName:@"Menlo" size:11];
-    self.logView.textColor = YTTextColor();
-    self.logView.backgroundColor = YTBackgroundColor();
+    self.logView.textColor = YTUIColor(theme.text);
+    self.logView.backgroundColor = YTUIColor(theme.background);
 
-    UIView *playerView = self.playerController.view;
-    UIStackView *stack = [[UIStackView alloc]
-        initWithArrangedSubviews:@[ playerView, self.detailsView, self.relatedList.view, self.logView ]];
-    stack.axis = UILayoutConstraintAxisVertical;
-    stack.translatesAutoresizingMaskIntoConstraints = NO;
-    [self.view addSubview:stack];
-    [NSLayoutConstraint activateConstraints:@[
-        [stack.topAnchor constraintEqualToAnchor:self.topLayoutGuide.bottomAnchor],
-        [stack.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
-        [stack.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
-        [stack.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
-    ]];
-    self.portraitPlayerShape = [playerView.heightAnchor constraintEqualToAnchor:playerView.widthAnchor multiplier:9.0 / 16];
-    [self.playerController didMoveToParentViewController:self];
-    [self.relatedList didMoveToParentViewController:self];
+    // The picture covers everything before it in full screen, but not its own bar and the back key.
+    for (UIView *view in @[ self.topBar, self.controls, self.titleLabel, self.detailsLabel, self.keepKey, self.followKey, self.line,
+                            self.nextLabel, self.grid, self.logView, self.pictureView, self.fullScreenControls, self.backKey ]) {
+        [self.view addSubview:view];
+    }
 
     NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
     [center addObserver:self selector:@selector(detachPicture) name:UIApplicationDidEnterBackgroundNotification object:nil];
     [center addObserver:self selector:@selector(attachPicture) name:UIApplicationWillEnterForegroundNotification object:nil];
+    [self playVideo:self.video];
 }
 
-- (UIBarButtonItem *)barItem:(NSString *)title action:(SEL)action {
-    return [[UIBarButtonItem alloc] initWithTitle:title style:UIBarButtonItemStylePlain target:self action:action];
-}
-
-- (void)makePlayer {
-    self.playerController = [[AVPlayerViewController alloc] init];
-    [self addChildViewController:self.playerController];
-
-    self.subtitleLabel = [[UILabel alloc] init];
-    self.subtitleLabel.font = [UIFont boldSystemFontOfSize:20];
-    self.subtitleLabel.textColor = [UIColor whiteColor];
-    self.subtitleLabel.backgroundColor = [UIColor colorWithWhite:0 alpha:0.7];
-    self.subtitleLabel.textAlignment = NSTextAlignmentCenter;
-    self.subtitleLabel.numberOfLines = 0;
-    self.subtitleLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    UIView *overlay = self.playerController.contentOverlayView;
-    [overlay addSubview:self.subtitleLabel];
-    [NSLayoutConstraint activateConstraints:@[
-        [self.subtitleLabel.centerXAnchor constraintEqualToAnchor:overlay.centerXAnchor],
-        [self.subtitleLabel.widthAnchor constraintLessThanOrEqualToAnchor:overlay.widthAnchor multiplier:0.8],
-        [self.subtitleLabel.bottomAnchor constraintEqualToAnchor:overlay.bottomAnchor constant:-56],
-    ]];
-}
-
-- (UIButton *)buttonWithAction:(SEL)action {
-    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
-    button.titleLabel.font = [UIFont systemFontOfSize:16];
-    [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
-    return button;
-}
-
-- (void)makeDetails {
-    self.titleLabel = [[UILabel alloc] init];
-    self.titleLabel.font = [UIFont systemFontOfSize:20];
-    self.titleLabel.textColor = YTTextColor();
-    self.titleLabel.numberOfLines = 2;
-
-    self.messageLabel = [[UILabel alloc] init];
-    self.messageLabel.font = [UIFont systemFontOfSize:14];
-    self.messageLabel.textColor = YTSecondaryTextColor();
-    self.messageLabel.numberOfLines = 3;
-
-    self.channelButton = [self buttonWithAction:@selector(openChannel)];
-    self.subscribeButton = [self buttonWithAction:@selector(toggleSubscription)];
-    self.watchLaterButton = [self buttonWithAction:@selector(toggleWatchLater)];
-    UIStackView *buttons = [[UIStackView alloc]
-        initWithArrangedSubviews:@[ self.channelButton, self.subscribeButton, self.watchLaterButton, [[UIView alloc] init] ]];
-    buttons.spacing = 24;
-
-    self.detailsView = [[UIStackView alloc] initWithArrangedSubviews:@[ self.titleLabel, self.messageLabel, buttons ]];
-    self.detailsView.axis = UILayoutConstraintAxisVertical;
-    self.detailsView.spacing = 8;
-    self.detailsView.layoutMargins = UIEdgeInsetsMake(12, 16, 4, 16);
-    self.detailsView.layoutMarginsRelativeArrangement = YES;
-    // The list or log below takes the rest of the space, not the details.
-    [self.detailsView setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisVertical];
-}
-
-- (void)makeRelatedList {
-    self.relatedList = [[YTVideoListViewController alloc] init];
-    [self addChildViewController:self.relatedList];
+- (YTPlayerControls *)controlsWithTheme:(YTTheme)theme {
+    YTPlayerControls *controls = [[YTPlayerControls alloc] initWithTheme:theme];
+    controls.menuView = self.view;
     __weak typeof(self) weakSelf = self;
-    self.relatedList.selectVideo = ^(YTVideo *video) {
-        weakSelf.videos = @[ video ];
-        weakSelf.index = 0;
-        [weakSelf playCurrentVideo];
-    };
+    controls.wasUsed = ^{ [weakSelf keepBar]; };
+    controls.toggleFullScreen = ^{ [weakSelf toggleFullScreen]; };
+    return controls;
+}
+
+- (BOOL)isFullScreen {
+    return self.prefersFullScreen || self.view.bounds.size.width > self.view.bounds.size.height;
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    CGFloat width = YTArtPixels(self.view.bounds.size.width), height = YTArtPixels(self.view.bounds.size.height);
+    CGFloat barHeight = [YTPlayerControls height];
+    BOOL fullScreen = [self isFullScreen];
+    self.fullScreenControls.hidden = !fullScreen || self.barIsHidden;
+    self.backKey.hidden = fullScreen && self.barIsHidden;
+    self.backKey.theme = fullScreen ? YTThemeWithID(YTThemeDenim) : YTCurrentTheme();
+    if (fullScreen) {
+        self.backKey.frame = YTArtRect(16, 12, 28, 22);
+        self.pictureView.frame = self.view.bounds;
+        self.pictureView.coveredHeight = self.barIsHidden ? 0 : barHeight;
+        self.fullScreenControls.frame = YTArtRect(0, height - barHeight, width, barHeight);
+        return;
+    }
+
+    // The top 10 are behind the status bar.
+    self.topBar.frame = YTArtRect(0, 0, width, 38);
+    self.backKey.frame = YTArtRect(16, 13, 28, 20);
+    CGFloat pictureHeight = floor(width * 9 / 16);
+    self.pictureView.frame = YTArtRect(0, 38, width, pictureHeight);
+    self.pictureView.coveredHeight = 0;
+    CGFloat y = 38 + pictureHeight;
+    self.controls.frame = YTArtRect(0, y, width, barHeight);
+    y += barHeight + 6;
+    CGFloat titleHeight = MIN(ceil([self.titleLabel sizeThatFits:CGSizeMake(YTPoints(width - 32), CGFLOAT_MAX)].height / 2), 32);
+    self.titleLabel.frame = YTArtRect(16, y, width - 32, titleHeight);
+    y += titleHeight + 4;
+    self.detailsLabel.frame = YTArtRect(16, y, width - 32 - 152, 20);
+    self.followKey.frame = YTArtRect(width - 16 - 148, y, 76, 22);
+    self.keepKey.frame = YTArtRect(width - 16 - 66, y, 66, 22);
+    y += 28;
+    self.line.frame = YTArtRect(16, y, width - 32, 1);
+    self.nextLabel.frame = YTArtRect(16, y + 5, width - 32, 16);
+    y += 24;
+    self.grid.frame = self.logView.frame = YTArtRect(0, y, width, height - y);
 }
 
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
-    [self arrangeForSize:self.view.bounds.size];
-    if (!self.playback) [self playCurrentVideo];
+    BOOL showsLog = YTSetting(YTShowLogKey);
+    self.logView.hidden = !showsLog;
+    self.grid.hidden = showsLog;
+    self.nextLabel.text = showsLog ? @"What is going on" : @"Next, probably";
 }
 
 - (void)viewDidDisappear:(BOOL)animated {
     [super viewDidDisappear:animated];
-    // Under another screen, or closed. The player's own full screen does not count.
-    // Coming back plays on from the position in the history.
-    if (self.navigationController.topViewController == self) return;
-    self.playerController.player = nil;
+    // Now and not in dealloc, which a waiting request to hide the bar would delay.
+    [NSObject cancelPreviousPerformRequestsWithTarget:self];
     [self.playback stop];
     self.playback = nil;
 }
 
+- (UIStatusBarStyle)preferredStatusBarStyle {
+    return YTCurrentTheme().isDark ? UIStatusBarStyleLightContent : UIStatusBarStyleDefault;
+}
+
+- (BOOL)prefersStatusBarHidden {
+    return [self isFullScreen];
+}
+
 - (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator {
     [super viewWillTransitionToSize:size withTransitionCoordinator:coordinator];
-    [self arrangeForSize:size];
+    if (size.width > size.height) self.prefersFullScreen = NO; // Turning back shows the details again.
+    [coordinator animateAlongsideTransition:nil completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+        [self setNeedsStatusBarAppearanceUpdate];
+        [self keepBar];
+    }];
 }
 
-- (void)arrangeForSize:(CGSize)size {
-    BOOL landscape = size.width > size.height;
-    // Turned off first, so that it never competes with a player that fills the screen.
-    self.portraitPlayerShape.active = NO;
-    self.detailsView.hidden = landscape;
-    self.relatedList.view.hidden = landscape || self.showsLog;
-    self.logView.hidden = landscape || !self.showsLog;
-    self.portraitPlayerShape.active = !landscape;
+#pragma mark - Full screen
+
+- (void)goBack {
+    if (self.prefersFullScreen) {
+        [self toggleFullScreen];
+    } else {
+        [self.navigationController popViewControllerAnimated:NO];
+    }
 }
 
-- (void)toggleLog {
-    self.showsLog = !self.showsLog;
-    [self arrangeForSize:self.view.bounds.size];
+- (void)toggleFullScreen {
+    // In landscape there is nothing else to show, so the key has no effect there.
+    self.prefersFullScreen = !self.prefersFullScreen && self.view.bounds.size.height > self.view.bounds.size.width;
+    [self setNeedsStatusBarAppearanceUpdate];
+    [self keepBar];
+}
+
+- (void)didTapPicture {
+    if (![self isFullScreen]) return [self.playback togglePlaying];
+    if (self.barIsHidden) return [self keepBar];
+    [self hideBar];
+}
+
+/// Shows the full-screen bar, and hides it later.
+- (void)keepBar {
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(hideBarIfPlaying) object:nil];
+    self.barIsHidden = NO;
+    [self.view setNeedsLayout];
+    if ([self isFullScreen]) [self performSelector:@selector(hideBarIfPlaying) withObject:nil afterDelay:BarTime];
+}
+
+- (void)hideBarIfPlaying {
+    if (self.playback.playing) {
+        [self hideBar];
+    } else {
+        [self keepBar];
+    }
+}
+
+- (void)hideBar {
+    self.barIsHidden = YES;
+    [self.view setNeedsLayout];
 }
 
 #pragma mark - Playing
 
-- (YTVideo *)video {
-    return self.videos[self.index];
-}
-
-- (void)playCurrentVideo {
+- (void)playVideo:(YTVideo *)video {
     [self.playback stop];
+    self.video = video;
+    self.failure = nil;
     self.logView.text = nil;
-    self.subtitleLabel.text = nil;
-    self.messageLabel.text = self.video.details;
-    self.playback = [[YTPlayback alloc] initWithVideo:self.video delegate:self];
-    self.playerController.player = self.playback.player;
+    self.pictureView.subtitle = nil;
+    self.playback = [[YTPlayback alloc] initWithVideo:video delegate:self];
+    self.controls.playback = self.fullScreenControls.playback = self.playback;
+    self.pictureView.player = self.playback.player;
     [self showDetails];
-    [self.relatedList loadRequest:YTRelatedVideosRequest(self.video.videoID)];
+    [self.grid loadRequest:YTRelatedVideosRequest(video.videoID)];
     [self.playback start];
+    [self playbackDidChange:self.playback];
+    [self keepBar];
 }
 
 // iOS pauses a player whose picture is on a screen that has gone away. Without its picture it plays on.
 
 - (void)detachPicture {
-    self.playerController.player = nil;
+    self.pictureView.player = nil;
 }
 
 - (void)attachPicture {
-    self.playerController.player = self.playback.player;
+    self.pictureView.player = self.playback.player;
 }
 
 - (void)playbackDidLoad:(YTPlayback *)playback {
     [self showDetails];
+    [self playbackDidChange:playback];
+}
+
+- (void)playbackDidChange:(YTPlayback *)playback {
+    if (playback != self.playback) return;
+    if (playback.waiting) self.failure = nil; // It tries again.
+    [self.controls refresh];
+    [self.fullScreenControls refresh];
+    if (self.failure) {
+        [self.pictureView showFailure:self.failure];
+    } else {
+        [self.pictureView showWaiting:playback.waiting];
+    }
 }
 
 - (void)playback:(YTPlayback *)playback didFailWithError:(NSError *)error {
-    self.messageLabel.text = [@"Cannot play this video. " stringByAppendingString:error.localizedDescription ?: @""];
+    self.failure = error.localizedDescription ?: @"No reason given.";
+    [self playbackDidChange:playback];
 }
 
 - (void)playbackDidEnd:(YTPlayback *)playback {
-    if (self.index + 1 >= self.videos.count) return;
-    self.index++;
-    [self playCurrentVideo];
+    [self playbackDidChange:playback];
+    [self keepBar];
 }
 
 - (void)playback:(YTPlayback *)playback showSubtitle:(NSString *)text {
-    self.subtitleLabel.text = text;
+    self.pictureView.subtitle = text;
 }
 
 - (void)playback:(YTPlayback *)playback log:(NSString *)line {
@@ -247,61 +286,27 @@
 #pragma mark - Details
 
 - (void)showDetails {
-    self.titleLabel.text = self.video.title;
-    [self.channelButton setTitle:self.video.channel forState:UIControlStateNormal];
-    self.channelButton.hidden = self.subscribeButton.hidden = !self.video.channelID;
-    if (self.video.channelID) {
-        BOOL subscribed = [YTSharedLibrary() isSubscribedTo:self.video.channelID];
-        [self.subscribeButton setTitle:subscribed ? @"Unsubscribe" : @"Subscribe" forState:UIControlStateNormal];
-    }
-    BOOL saved = [YTSharedLibrary() isInWatchLater:self.video.videoID];
-    [self.watchLaterButton setTitle:saved ? @"✓ Watch later" : @"Watch later" forState:UIControlStateNormal];
+    YTVideo *video = self.video;
+    self.titleLabel.text = video.title;
+    self.detailsLabel.text = video.details ? [NSString stringWithFormat:@"%@ · %@", video.channel ?: @"", video.details] : video.channel;
+    BOOL kept = [YTSharedLibrary() isInWatchLater:video.videoID];
+    self.keepKey.title = kept ? @"Kept" : @"Keep";
+    self.keepKey.prominent = !kept;
+    self.followKey.hidden = !video.channelID;
+    self.followKey.title = video.channelID && [YTSharedLibrary() isSubscribedTo:video.channelID] ? @"Following" : @"Follow";
+    [self.view setNeedsLayout];
 }
 
-- (void)openChannel {
-    UIViewController *channel = [[YTChannelViewController alloc] initWithChannelID:self.video.channelID name:self.video.channel];
-    [self.navigationController pushViewController:channel animated:YES];
-}
-
-- (void)toggleSubscription {
-    BOOL subscribed = [YTSharedLibrary() isSubscribedTo:self.video.channelID];
-    [YTSharedLibrary() setSubscribed:!subscribed toChannel:self.video.channelID name:self.video.channel];
+- (void)toggleKept {
+    BOOL kept = [YTSharedLibrary() isInWatchLater:self.video.videoID];
+    [YTSharedLibrary() setVideo:self.video inWatchLater:!kept];
     [self showDetails];
 }
 
-- (void)toggleWatchLater {
-    BOOL saved = [YTSharedLibrary() isInWatchLater:self.video.videoID];
-    [YTSharedLibrary() setVideo:self.video inWatchLater:!saved];
+- (void)toggleFollowed {
+    BOOL followed = [YTSharedLibrary() isSubscribedTo:self.video.channelID];
+    [YTSharedLibrary() setSubscribed:!followed toChannel:self.video.channelID name:self.video.channel];
     [self showDetails];
-}
-
-#pragma mark - Menus
-
-- (void)chooseQuality:(UIBarButtonItem *)item {
-    YTPlayback *playback = self.playback;
-    NSArray<NSNumber *> *qualities = [@[ @0 ] arrayByAddingObjectsFromArray:playback.qualities ?: @[]];
-    NSMutableArray<NSString *> *titles = [NSMutableArray array];
-    for (NSNumber *quality in qualities) [titles addObject:quality.integerValue ? [NSString stringWithFormat:@"%@p", quality] : @"Auto"];
-    YTShowMenu(self, item, titles, [qualities indexOfObject:@(playback.quality)],
-               ^(NSUInteger index) { playback.quality = qualities[index].integerValue; });
-}
-
-- (void)chooseSpeed:(UIBarButtonItem *)item {
-    YTPlayback *playback = self.playback;
-    NSArray<NSNumber *> *speeds = @[ @0.75, @1, @1.25, @1.5, @2 ];
-    NSArray<NSString *> *titles = @[ @"0.75×", @"Normal", @"1.25×", @"1.5×", @"2×" ];
-    YTShowMenu(self, item, titles, [speeds indexOfObject:@(playback.speed)],
-               ^(NSUInteger index) { playback.speed = speeds[index].floatValue; });
-}
-
-- (void)chooseSubtitles:(UIBarButtonItem *)item {
-    YTPlayback *playback = self.playback;
-    NSArray<YTCaptionTrack *> *tracks = playback.captionTracks ?: @[];
-    NSArray<NSString *> *titles = [@[ tracks.count ? @"Off" : @"None for this video" ]
-        arrayByAddingObjectsFromArray:[tracks valueForKey:@"name"]];
-    NSUInteger selected = playback.captionTrack ? [tracks indexOfObject:playback.captionTrack] + 1 : 0;
-    YTShowMenu(self, item, titles, selected,
-               ^(NSUInteger index) { playback.captionTrack = index ? tracks[index - 1] : nil; });
 }
 
 @end

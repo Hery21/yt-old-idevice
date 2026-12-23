@@ -1,23 +1,25 @@
 #import <UIKit/UIKit.h>
 
+#import "YTTheme.h"
+
 @class YTLibrary;
 
 // The user's choices, and what depends on them in every screen.
 
-extern NSString *const YTDarkThemeKey;
 /// Off at first: it asks another service, sponsor.ajay.app, about each video.
 extern NSString *const YTSkipSponsorsKey;
+/// Shows what the player is doing in place of the next videos.
+extern NSString *const YTShowLogKey;
 
 BOOL YTSetting(NSString *key);
 
-/// Posted after the theme has changed. Screens read their colours only once, so they have to be made anew.
+NSInteger YTCurrentThemeID(void);
+YTTheme YTCurrentTheme(void);
+/// Posts YTThemeDidChangeNotification. Screens read their colours only once, so they have to be made anew.
+void YTChooseTheme(NSInteger themeID);
 extern NSString *const YTThemeDidChangeNotification;
 
-UIColor *YTBackgroundColor(void);
-UIColor *YTTextColor(void);
-UIColor *YTSecondaryTextColor(void);
-/// Behind pictures that have not arrived.
-UIColor *YTPlaceholderColor(void);
+UIColor *YTUIColor(YTColor color);
 
-/// History, watch later and subscriptions. Only for the main thread.
+/// History, kept videos and followed channels. Only for the main thread.
 YTLibrary *YTSharedLibrary(void);

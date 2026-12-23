@@ -5,6 +5,8 @@
 @protocol YTPlaybackDelegate <NSObject>
 /// The video's details, qualities or subtitles have become known.
 - (void)playbackDidLoad:(YTPlayback *)playback;
+/// The position or the state has changed. Often called.
+- (void)playbackDidChange:(YTPlayback *)playback;
 - (void)playback:(YTPlayback *)playback didFailWithError:(NSError *)error;
 - (void)playbackDidEnd:(YTPlayback *)playback;
 /// `text` is nil when no subtitle is to be shown.
@@ -26,11 +28,20 @@
 /// One of `qualities`, or 0 for automatic.
 @property (nonatomic) NSInteger quality;
 @property (nonatomic) float speed;
+@property (nonatomic, readonly) double position;
+/// Not a number for live video, or before the video is ready.
+@property (nonatomic, readonly) double duration;
+@property (nonatomic, readonly, getter=isPlaying) BOOL playing;
+/// Loading, or out of data while playing.
+@property (nonatomic, readonly, getter=isWaiting) BOOL waiting;
 @property (nonatomic, copy, readonly) NSArray<YTCaptionTrack *> *captionTracks;
 /// Nil for no subtitles.
 @property (nonatomic, strong) YTCaptionTrack *captionTrack;
 
 - (void)start;
+/// At the end of the video, playing starts it again. After a failure it tries again.
+- (void)togglePlaying;
+- (void)seekTo:(double)position;
 /// Has to be called before the last reference is dropped.
 - (void)stop;
 

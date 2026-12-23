@@ -1,84 +1,62 @@
 #import "YTVideoCell.h"
 
+#import "YTLabel.h"
+#import "YTPixelView.h"
 #import "YTSettings.h"
 #import "YTThumbnailView.h"
 #import "YTVideo.h"
-#import "YTVideoPage.h"
 
-static const CGFloat TextHeight = 84;
+/// Below the picture, in art pixels.
+static const CGFloat TextHeight = 32;
 
 @interface YTVideoCell ()
 @property (nonatomic, strong) YTThumbnailView *thumbnailView;
-@property (nonatomic, strong) UILabel *lengthLabel;
-@property (nonatomic, strong) UILabel *titleLabel;
-@property (nonatomic, strong) UILabel *detailsLabel;
+@property (nonatomic, strong) YTLabel *lengthLabel;
+@property (nonatomic, strong) YTLabel *titleLabel;
+@property (nonatomic, strong) YTLabel *detailsLabel;
 @end
 
 @implementation YTVideoCell
 
 + (CGFloat)heightForWidth:(CGFloat)width {
-    return ceil(width * 9 / 16) + TextHeight;
+    return YTPoints(floor(YTArtPixels(width) * 9 / 16) + TextHeight);
 }
 
 - (instancetype)initWithFrame:(CGRect)frame {
     self = [super initWithFrame:frame];
     if (!self) return nil;
-
+    YTTheme theme = YTCurrentTheme();
     _thumbnailView = [[YTThumbnailView alloc] init];
-    _thumbnailView.backgroundColor = YTPlaceholderColor();
-
-    _lengthLabel = [[UILabel alloc] init];
-    _lengthLabel.font = [UIFont boldSystemFontOfSize:12];
-    _lengthLabel.textColor = [UIColor whiteColor];
+    _thumbnailView.backgroundColor = YTUIColor(theme.bar);
+    // The same in every theme, because it lies on a photo.
+    YTTheme dark = YTThemeWithID(YTThemeDenim);
+    _lengthLabel = [YTLabel labelWithFont:YTQuietFont() color:dark.text];
+    _lengthLabel.backgroundColor = YTUIColor(dark.line);
     _lengthLabel.textAlignment = NSTextAlignmentCenter;
-    _lengthLabel.backgroundColor = [UIColor colorWithWhite:0 alpha:0.8];
-
-    _titleLabel = [[UILabel alloc] init];
-    _titleLabel.font = [UIFont systemFontOfSize:15];
-    _titleLabel.textColor = YTTextColor();
-    _titleLabel.numberOfLines = 2;
-
-    _detailsLabel = [[UILabel alloc] init];
-    _detailsLabel.font = [UIFont systemFontOfSize:12];
-    _detailsLabel.textColor = YTSecondaryTextColor();
-    _detailsLabel.numberOfLines = 2;
-
+    _titleLabel = [YTLabel labelWithFont:YTTitleFont() color:theme.text];
+    _detailsLabel = [YTLabel labelWithFont:YTQuietFont() color:theme.quietText];
     for (UIView *view in @[ _thumbnailView, _lengthLabel, _titleLabel, _detailsLabel ]) [self.contentView addSubview:view];
     return self;
 }
 
 - (void)showVideo:(YTVideo *)video {
-    [self showPicture:[video thumbnailURL]
-                badge:video.length
-                title:video.title
-              details:[@[ video.channel ?: @"", video.details ?: @"" ] componentsJoinedByString:@"\n"]];
-}
-
-- (void)showPlaylist:(YTPlaylist *)playlist {
-    [self showPicture:playlist.thumbnailURL badge:@"Playlist" title:playlist.title details:nil];
-}
-
-- (void)showPicture:(NSURL *)picture badge:(NSString *)badge title:(NSString *)title details:(NSString *)details {
-    self.thumbnailView.imageURL = picture;
-    self.lengthLabel.text = badge;
-    self.lengthLabel.hidden = !badge;
-    self.titleLabel.text = title;
-    self.detailsLabel.text = details;
+    self.thumbnailView.imageURL = [video thumbnailURL];
+    self.lengthLabel.text = video.length;
+    self.lengthLabel.hidden = !video.length;
+    self.titleLabel.text = video.title;
+    self.detailsLabel.text = video.details ? [NSString stringWithFormat:@"%@ · %@", video.channel ?: @"", video.details] : video.channel;
     [self setNeedsLayout];
 }
 
 - (void)layoutSubviews {
     [super layoutSubviews];
-    CGFloat width = self.contentView.bounds.size.width;
-    CGFloat pictureHeight = self.contentView.bounds.size.height - TextHeight;
-    self.thumbnailView.frame = CGRectMake(0, 0, width, pictureHeight);
-
-    CGSize length = [self.lengthLabel sizeThatFits:CGSizeZero];
-    self.lengthLabel.frame = CGRectMake(width - length.width - 12, pictureHeight - length.height - 6, length.width + 8, length.height + 2);
-
-    CGFloat titleHeight = MIN(ceil([self.titleLabel sizeThatFits:CGSizeMake(width, 0)].height), 40);
-    self.titleLabel.frame = CGRectMake(0, pictureHeight + 6, width, titleHeight);
-    self.detailsLabel.frame = CGRectMake(0, CGRectGetMaxY(self.titleLabel.frame) + 2, width, 32);
+    CGFloat width = YTArtPixels(self.contentView.bounds.size.width);
+    CGFloat pictureHeight = YTArtPixels(self.contentView.bounds.size.height) - TextHeight;
+    self.thumbnailView.frame = YTArtRect(0, 0, width, pictureHeight);
+    CGFloat lengthWidth = ceil([self.lengthLabel sizeThatFits:CGSizeZero].width / 2) + 6;
+    self.lengthLabel.frame = YTArtRect(width - lengthWidth, pictureHeight - 13, lengthWidth, 13);
+    self.titleLabel.frame = YTArtRect(0, pictureHeight + 3, width, 16);
+    self.detailsLabel.frame = YTArtRect(0, pictureHeight + 19, width, 13);
 }
 
 @end

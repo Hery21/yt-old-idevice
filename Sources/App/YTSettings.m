@@ -2,28 +2,33 @@
 
 #import "YTLibrary.h"
 
-NSString *const YTDarkThemeKey = @"DarkTheme";
 NSString *const YTSkipSponsorsKey = @"SkipSponsors";
+NSString *const YTShowLogKey = @"ShowLog";
 NSString *const YTThemeDidChangeNotification = @"YTThemeDidChangeNotification";
+static NSString *const ThemeKey = @"Theme";
 
 BOOL YTSetting(NSString *key) {
     return [[NSUserDefaults standardUserDefaults] boolForKey:key];
 }
 
-UIColor *YTBackgroundColor(void) {
-    return YTSetting(YTDarkThemeKey) ? [UIColor colorWithWhite:0.07 alpha:1] : [UIColor whiteColor];
+NSInteger YTCurrentThemeID(void) {
+    return [[NSUserDefaults standardUserDefaults] integerForKey:ThemeKey];
 }
 
-UIColor *YTTextColor(void) {
-    return YTSetting(YTDarkThemeKey) ? [UIColor colorWithWhite:0.93 alpha:1] : [UIColor blackColor];
+YTTheme YTCurrentTheme(void) {
+    return YTThemeWithID(YTCurrentThemeID());
 }
 
-UIColor *YTSecondaryTextColor(void) {
-    return YTSetting(YTDarkThemeKey) ? [UIColor colorWithWhite:0.6 alpha:1] : [UIColor colorWithWhite:0.45 alpha:1];
+void YTChooseTheme(NSInteger themeID) {
+    [[NSUserDefaults standardUserDefaults] setInteger:themeID forKey:ThemeKey];
+    [[NSNotificationCenter defaultCenter] postNotificationName:YTThemeDidChangeNotification object:nil];
 }
 
-UIColor *YTPlaceholderColor(void) {
-    return YTSetting(YTDarkThemeKey) ? [UIColor colorWithWhite:0.2 alpha:1] : [UIColor colorWithWhite:0.9 alpha:1];
+UIColor *YTUIColor(YTColor color) {
+    return [UIColor colorWithRed:(color >> 16 & 0xFF) / 255.0
+                           green:(color >> 8 & 0xFF) / 255.0
+                            blue:(color & 0xFF) / 255.0
+                           alpha:1];
 }
 
 YTLibrary *YTSharedLibrary(void) {

@@ -2,8 +2,8 @@
 
 @class YTVideo;
 
-/// Plays videos one after another. In portrait the details and related videos are below the picture;
-/// in landscape the picture takes all the space.
+/// Plays a video. In portrait its details and the next videos are below; full screen has only the picture,
+/// with a bar that hides by itself. Landscape is always full screen.
 @interface YTWatchViewController : UIViewController
-- (instancetype)initWithVideos:(NSArray<YTVideo *> *)videos startingAt:(NSUInteger)index;
+- (instancetype)initWithVideo:(YTVideo *)video;
 @end

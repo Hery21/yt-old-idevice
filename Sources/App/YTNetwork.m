@@ -3,10 +3,10 @@
 #import "YTInnerTube.h"
 #import "YTVideoPage.h"
 
-void YTSend(NSURLRequest *request, void (^completion)(NSData *data, NSError *error)) {
+static void Send(NSURLRequest *request, BOOL anyAnswer, void (^completion)(NSData *data, NSError *error)) {
     void (^handler)(NSData *, NSURLResponse *, NSError *) = ^(NSData *data, NSURLResponse *response, NSError *error) {
         NSInteger status = [(NSHTTPURLResponse *)response statusCode];
-        if (!error && status != 200) {
+        if (!error && !anyAnswer && status != 200) {
             NSString *description = [NSString stringWithFormat:@"%@ answered HTTP %ld", request.URL.host, (long)status];
             error = [NSError errorWithDomain:YTInnerTubeErrorDomain
                                         code:status
@@ -15,6 +15,14 @@ void YTSend(NSURLRequest *request, void (^completion)(NSData *data, NSError *err
         dispatch_async(dispatch_get_main_queue(), ^{ completion(error ? nil : data, error); });
     };
     [[[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:handler] resume];
+}
+
+void YTSend(NSURLRequest *request, void (^completion)(NSData *data, NSError *error)) {
+    Send(request, NO, completion);
+}
+
+void YTSendForAnyAnswer(NSURLRequest *request, void (^completion)(NSData *data, NSError *error)) {
+    Send(request, YES, completion);
 }
 
 void YTLoadVideoPage(NSURLRequest *request, void (^completion)(YTVideoPage *page, NSError *error)) {
