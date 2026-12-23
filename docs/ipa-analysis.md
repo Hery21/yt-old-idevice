@@ -111,9 +111,9 @@ Checked against yt-dlp 2026.12.12 (its client table, from PyPI):
 | `android_vr` | All formats refused (403) since 2026-08-17 with version 1.65.10 |
 | `web`, `mweb`, `tv` | Need a JavaScript engine and/or PoToken |
 
-Live test from this cloud container: `search` worked; `player` answered "Sign in to
-confirm you're not a bot" for `ANDROID`, `VISIONOS` and `ANDROID_VR`. That is common for
-datacenter addresses, so it does **not** show what a home connection gets.
+Live test from this cloud container: `player` answered "Sign in to confirm you're not a bot"
+when asked without `visitorData`. With a visitor ID from the `visitor_id` endpoint, `VISIONOS`
+answered `OK` with an `hlsManifestUrl` for all five videos tried.
 
 ## ytm-rs (github.com/grapedjuice/ytm-rs, commit c750d7e, 2026-12-23)
 
@@ -178,10 +178,10 @@ terms of service.
 
 ## Not verified
 
-- Whether `VISIONOS` answers on the owner's home connection (this cloud address gets the bot
-  check).
-- Whether iOS 9's `AVPlayer` accepts YouTube's playlists and segments as they are. It may need
-  a matching user agent, which `AVPlayer` does not officially let apps set.
-- Smooth 1080p30 on this iPad. The owner reports high-resolution YouTube Music videos playing
+- Whether iOS 9's `AVPlayer` accepts YouTube's playlists and segments. The playlist host is
+  blocked in the cloud environment, so the app is the first test with real playlists.
+- Smooth 1080p on this iPad. The owner reports high-resolution YouTube Music videos playing
   on it; YTNine's 720p limit is its own choice.
-- Building for armv7/iOS 9 from Linux with Theos.
+
+Solved: building for armv7/iOS 9 from Linux works (`scripts/setup-toolchain.sh`), without
+Theos itself.
