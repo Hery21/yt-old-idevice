@@ -7,8 +7,9 @@ Before starting: Carbon active since the last reboot, Wi-Fi on.
 
 ## First of all
 
-- ☐ `ideviceinstaller install` succeeds and the app opens
-- ☐ Search for something and tap a video: picture **and** sound
+- ✓ `ideviceinstaller install` succeeds and the app opens (2026-12-23, 0.5.0)
+- ✗ Search for something and tap a video: picture **and** sound (2026-12-23: every video is refused, "LOGIN_REQUIRED: Sign in to
+  confirm you're not a bot")
 - ☐ It plays past 3 minutes
 
 If this fails, turn on "Show the log" in Setup, open the video again and read what it says. The rest can wait.

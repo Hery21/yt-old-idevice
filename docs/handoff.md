@@ -4,15 +4,16 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 ## Now (2026-12-23)
 
-**Version 0.5.0: a new, smaller app in our own pixel-art look. Nothing has run on the iPad yet.** The core is tested on
-Linux, drawing included. The screens compile and pass Clang's analyzer, but nobody has seen them, so expect fixes.
+**Version 0.5.0 runs on the iPad (2026-12-23), but no video plays.** YouTube refuses every one with "LOGIN_REQUIRED: Sign in to
+confirm you're not a bot". The same requests were accepted from the cloud earlier. The rest of the checklist has not been
+walked.
 
-**Next step: the iPad.** In this order:
+**The gate is decided against the present source:** we do not disguise requests until the check lets them through. Two
+tests by the user decide what replaces it, both with an ordinary video:
 
-1. Install, and walk "First of all" in [device-checklist.md](device-checklist.md). If nothing plays, stop there and read
-   the log.
-2. The ten-video test below, then the gate in the plan.
-3. The rest of the checklist. Fix what fails, a test first where the core is at fault.
+1. On the iPad, in Safari: does `https://www.youtube.com/embed/<id>` play? Then YouTube's own embedded player inside
+   the app is possible, which is the way YouTube permits.
+2. On the Ubuntu PC: does `yt-dlp` get the video? Then route B is possible.
 
 ### Written without seeing it work
 
@@ -131,3 +132,4 @@ continue planning. If a tool call is blocked for this reason, do not work around
   with a link field and a log readable over USB. The user chose to
   develop before testing; built M2 (0.3.0): search, thumbnails, watch screen, icon. Then, asked to go on as far as possible,
   M3 to M6 (0.4.0). After several rounds of design, a smaller app in white and blue pixel art with a rabbit (0.5.0).
+- **2026-12-23** (cloud, the user tested on the iPad): 0.5.0 opens; every video is refused by YouTube's bot check.
