@@ -2,7 +2,7 @@
 
 #import <AVFoundation/AVFoundation.h>
 
-#import "YTPlayerViewController.h"
+#import "YTSearchViewController.h"
 
 @implementation YTAppDelegate
 
@@ -11,7 +11,8 @@
     [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryPlayback error:NULL];
 
     self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
-    self.window.rootViewController = [[YTPlayerViewController alloc] init];
+    self.window.rootViewController = [[UINavigationController alloc]
+        initWithRootViewController:[[YTSearchViewController alloc] init]];
     [self.window makeKeyAndVisible];
     return YES;
 }

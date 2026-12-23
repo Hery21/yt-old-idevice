@@ -1,12 +1,9 @@
-#import "YTPlayerViewController.h"
+#import "YTWatchViewController.h"
 
 #import <AVKit/AVKit.h>
 
 #import "YTStreamLoader.h"
-#import "YTVideoID.h"
-
-// "Sintel" by the Blender Foundation (CC BY 3.0): H.264 up to 1080p at 24 fps.
-static NSString *const FirstVideoID = @"eRsGyueVLvQ";
+#import "YTVideo.h"
 
 /// An error without its user info, which can hold stream URLs and with them the user's IP address.
 static NSString *Describe(NSError *error) {
@@ -15,46 +12,44 @@ static NSString *Describe(NSError *error) {
     return cause ? [line stringByAppendingFormat:@", caused by %@", Describe(cause)] : line;
 }
 
-@interface YTPlayerViewController () <UITextFieldDelegate>
-@property (nonatomic, copy) NSString *videoID;
-@property (nonatomic, strong) UITextField *linkField;
+@interface YTWatchViewController ()
+@property (nonatomic, strong) YTVideo *video;
 @property (nonatomic, strong) AVPlayerViewController *playerController;
+@property (nonatomic, strong) NSLayoutConstraint *portraitPlayerShape;
+@property (nonatomic, strong) UIStackView *detailsView;
 @property (nonatomic, strong) UISegmentedControl *qualityControl;
 @property (nonatomic, strong) UITextView *logView;
 @property (nonatomic, strong) YTStreamLoader *loader;
 @property (nonatomic, strong) id timeObserver;
 @end
 
-@implementation YTPlayerViewController
+@implementation YTWatchViewController
+
+- (instancetype)initWithVideo:(YTVideo *)video {
+    self = [super initWithNibName:nil bundle:nil];
+    if (self) _video = video;
+    return self;
+}
 
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = [UIColor whiteColor];
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Log"
+                                                                             style:UIBarButtonItemStylePlain
+                                                                            target:self
+                                                                            action:@selector(toggleLog)];
     [self addPlayer];
+    [self addDetails];
 
-    self.linkField = [[UITextField alloc] init];
-    self.linkField.borderStyle = UITextBorderStyleRoundedRect;
-    self.linkField.placeholder = @"YouTube link or video ID";
-    self.linkField.clearButtonMode = UITextFieldViewModeAlways;
-    self.linkField.keyboardType = UIKeyboardTypeURL;
-    self.linkField.returnKeyType = UIReturnKeyGo;
-    self.linkField.autocapitalizationType = UITextAutocapitalizationTypeNone;
-    self.linkField.autocorrectionType = UITextAutocorrectionTypeNo;
-    self.linkField.delegate = self;
-
-    self.qualityControl = [[UISegmentedControl alloc] initWithItems:@[ @"720", @"1080" ]];
-    self.qualityControl.selectedSegmentIndex = 0;
-    [self.qualityControl addTarget:self action:@selector(play) forControlEvents:UIControlEventValueChanged];
-
+    // Invisible rather than hidden, so that it always fills the space below the details.
     self.logView = [[UITextView alloc] init];
     self.logView.editable = NO;
     self.logView.font = [UIFont fontWithName:@"Menlo" size:11];
+    self.logView.alpha = 0;
 
-    // The link field is on top, where the keyboard cannot cover it.
-    UIStackView *stack = [[UIStackView alloc]
-        initWithArrangedSubviews:@[ self.linkField, self.playerController.view, self.qualityControl, self.logView ]];
+    UIView *playerView = self.playerController.view;
+    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[ playerView, self.detailsView, self.logView ]];
     stack.axis = UILayoutConstraintAxisVertical;
-    stack.spacing = 8;
     stack.translatesAutoresizingMaskIntoConstraints = NO;
     [self.view addSubview:stack];
     [NSLayoutConstraint activateConstraints:@[
@@ -62,24 +57,57 @@ static NSString *Describe(NSError *error) {
         [stack.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
         [stack.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
         [stack.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
-        [self.playerController.view.heightAnchor constraintEqualToAnchor:self.view.heightAnchor multiplier:0.5],
     ]];
+    self.portraitPlayerShape = [playerView.heightAnchor constraintEqualToAnchor:playerView.widthAnchor multiplier:9.0 / 16];
     [self.playerController didMoveToParentViewController:self];
 
-    self.videoID = FirstVideoID;
     [self play];
 }
 
-- (BOOL)textFieldShouldReturn:(UITextField *)textField {
-    NSString *videoID = YTVideoIDFromText(textField.text);
-    if (videoID) {
-        [textField resignFirstResponder];
-        self.videoID = videoID;
-        [self play];
-    } else {
-        [self log:@"That is not a YouTube link or video ID"];
-    }
-    return NO;
+- (void)addDetails {
+    UILabel *titleLabel = [[UILabel alloc] init];
+    titleLabel.font = [UIFont systemFontOfSize:20];
+    titleLabel.numberOfLines = 0;
+    titleLabel.text = self.video.title;
+
+    UILabel *channelLabel = [[UILabel alloc] init];
+    channelLabel.font = [UIFont systemFontOfSize:15];
+    channelLabel.textColor = [UIColor grayColor];
+    channelLabel.text = [@[ self.video.channel ?: @"", self.video.details ?: @"" ] componentsJoinedByString:@"\n"];
+    channelLabel.numberOfLines = 0;
+
+    self.qualityControl = [[UISegmentedControl alloc] initWithItems:@[ @"720", @"1080" ]];
+    self.qualityControl.selectedSegmentIndex = 0;
+    [self.qualityControl addTarget:self action:@selector(play) forControlEvents:UIControlEventValueChanged];
+
+    self.detailsView = [[UIStackView alloc] initWithArrangedSubviews:@[ titleLabel, channelLabel, self.qualityControl ]];
+    self.detailsView.axis = UILayoutConstraintAxisVertical;
+    self.detailsView.spacing = 12;
+    self.detailsView.layoutMargins = UIEdgeInsetsMake(16, 16, 16, 16);
+    self.detailsView.layoutMarginsRelativeArrangement = YES;
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    [self arrangeForSize:self.view.bounds.size];
+}
+
+- (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator {
+    [super viewWillTransitionToSize:size withTransitionCoordinator:coordinator];
+    [self arrangeForSize:size];
+}
+
+- (void)arrangeForSize:(CGSize)size {
+    BOOL landscape = size.width > size.height;
+    // Turned off first, so that it never competes with a player that fills the screen.
+    self.portraitPlayerShape.active = NO;
+    self.detailsView.hidden = landscape;
+    self.logView.hidden = landscape;
+    self.portraitPlayerShape.active = !landscape;
+}
+
+- (void)toggleLog {
+    self.logView.alpha = 1 - self.logView.alpha;
 }
 
 - (void)addPlayer {
@@ -102,6 +130,7 @@ static NSString *Describe(NSError *error) {
 
 - (void)dealloc {
     AVPlayer *player = self.playerController.player;
+    [player pause];
     [player removeTimeObserver:self.timeObserver];
     [player removeObserver:self forKeyPath:@"currentItem.status"];
     [player removeObserver:self forKeyPath:@"currentItem.presentationSize"];
@@ -114,7 +143,7 @@ static NSString *Describe(NSError *error) {
     NSInteger maxHeight = [self.qualityControl titleForSegmentAtIndex:(NSUInteger)self.qualityControl.selectedSegmentIndex].integerValue;
     self.logView.text = nil;
     [self log:[NSString stringWithFormat:@"iOS %@, video %@, up to %ldp", [UIDevice currentDevice].systemVersion,
-                                         self.videoID, (long)maxHeight]];
+                                         self.video.videoID, (long)maxHeight]];
 
     YTStreamLoader *loader = [[YTStreamLoader alloc] init];
     __weak typeof(self) weakSelf = self;
@@ -124,7 +153,7 @@ static NSString *Describe(NSError *error) {
         if (weakLoader == weakSelf.loader) [weakSelf log:line];
     };
     self.loader = loader;
-    [loader loadVideo:self.videoID maxHeight:maxHeight completion:^(AVURLAsset *asset, NSError *error) {
+    [loader loadVideo:self.video.videoID maxHeight:maxHeight completion:^(AVURLAsset *asset, NSError *error) {
         if (!weakLoader || weakLoader != weakSelf.loader) return;
         if (!asset) return [weakSelf log:[NSString stringWithFormat:@"FAILED: %@", Describe(error)]];
         [player replaceCurrentItemWithPlayerItem:[AVPlayerItem playerItemWithAsset:asset]];
