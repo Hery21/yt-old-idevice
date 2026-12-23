@@ -25,11 +25,9 @@ only `YTPlayback` depends on how videos are played. Keep it that way.
 - [x] App: a text field to play any video, so the gate can be tested without rebuilding
 - [x] **(iPad)** Install and try
 
-**Result:** the app runs, but YouTube's bot check refused every video. YouTube's own embedded player inside the app does
-play, so it replaced our streams (M6c). We do not forge PoTokens, run YouTube's anti-bot code or adjust a disguise.
-
-M2 to M6 were built before that. Gone with our streams: sound in the
-background, lock-screen controls.
+**Result:** our streams were refused for every video on the first try, and played on the next one. So both ways stay: our
+own player first, and YouTube's embedded player when it is refused (M6c). We do not forge PoTokens, run YouTube's anti-bot
+code or try again under other names.
 
 ## M2: Search and watch
 
@@ -99,14 +97,14 @@ themes. See [design.md](design.md). This replaced the tabs and screens of M2, M4
 
 Out of sight, but still in the core: channel pages, playlists. Bring them back only if the user misses them.
 
-## M6c: On YouTube's embedded player
+## M6c: Two players
 
 - [x] **(iPad)** The embedded player plays
-- [x] Core: the player's page, with our controls or its own; our own stream code removed
+- [x] Core: the page with the embedded player
 - [x] App: our seek bar and keys drive it; landscape has the picture with our bar below it, never over it
 - [x] App: a low bar on Home, none on the watch screen
 - [x] App: expand and shrink, a small player in a corner, searches as a list, more columns, the present quality
-- [x] App: quality and subtitle language through the gear in YouTube's own controls
+- [x] App: our own player first, with quality, subtitle language and background sound; the embedded one if YouTube refuses
 - [x] App: "Open in Safari" for videos that may not be embedded
 - [ ] **(iPad)** Checklist
 

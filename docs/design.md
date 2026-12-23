@@ -39,7 +39,7 @@ The same screens in purple: [purple.png](mockups/purple.png). Purple stays as a 
 - **Home, "For you":** a low bar with the rabbit looking over its edge, then three or four columns of videos. Two keys: search and setup.
 - **Watch:** no bar at the top. The player with its controls below the picture, back key and title, Keep, and the next videos.
 - **Player:** a chunky seek bar whose knob is the rabbit (eyes closed when paused), pause, 10 seconds back and on,
-  speed, expand. Quality and subtitles are in YouTube's own menu, because nothing else can choose them. Expanded, there is only the picture and, below it, the bar in Denim colours: YouTube does not allow
+  subtitles, quality, speed, expand. YouTube's embedded player, the second choice, offers no quality or subtitles. Expanded, there is only the picture and, below it, the bar in Denim colours: YouTube does not allow
   anything over its player.
 - **Small player:** in a corner over Home, with play, open and close. Titles in lists are set at three quarters of the
   size, so that they fit.

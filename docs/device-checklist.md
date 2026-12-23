@@ -8,12 +8,12 @@ Before starting: Carbon active since the last reboot, Wi-Fi on.
 ## First of all
 
 - ✓ The app installs and opens (0.5.0)
-- ✓ A video plays in YouTube's own player (0.5.1)
-- ☐ 0.7.1: a video plays with **our** controls below it, and YouTube's appear in the picture when it is tapped
+- ✓ Videos play (0.5.1)
+- ☐ 0.8.0: a video plays, with "Auto" and, if it has subtitles, "CC" in the bar: that is our own player
 - ☐ Play, pause, 10 seconds back and on, and dragging the rabbit work
 - ☐ It plays past 3 minutes
 
-If our controls disappear after 20 seconds, turn on "Show the log" in Setup, open the video again and read it.
+If a video does not play, or our controls disappear, turn on "Show the log" in Setup, open the video again and read it.
 `idevicesyslog --syslog-relay -m 'OT '` shows the same on the PC.
 
 ## Look
@@ -40,7 +40,10 @@ If our controls disappear after 20 seconds, turn on "Show the log" in Setup, ope
 - ☐ The rabbit on the seek bar sleeps while paused; the time is shown while dragging
 - ☐ Tapping the speed goes through 1, 1.25, 1.5, 2 and 0.75
 - ☐ Under the time stands the present quality, also after choosing another
-- ☐ The gear in YouTube's controls chooses the quality and the language of the subtitles, also in the small sizes
+- ☐ "Auto" lists the qualities, with the present one in brackets; choosing 1080 or 360 works and shows under the time
+- ☐ "CC" lists the languages; subtitles appear on the picture, also after changing the language
+- ☐ Locking the iPad or pressing Home: the sound goes on; the lock screen shows the video and its keys work
+- ☐ When YouTube refuses a video, its own player comes instead, without "Auto" and "CC"
 - ☐ The next videos appear below; tapping one plays it
 - ☐ Keep and Follow change their words
 - ☐ The back key, left of the title, stops the sound at once; opening the video again goes on where it was

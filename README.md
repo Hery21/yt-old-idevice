@@ -5,8 +5,9 @@ A YouTube player for 32-bit iPads on iOS 9, such as the iPad 3, in its own pixel
 ![Mock-up](docs/mockups/blue.png)
 
 - "For you": recommendations made on the iPad from what you watch and follow
-- Plays in YouTube's own embedded player, driven by our controls: seek bar, 10 seconds back and on, speed.
-  Quality and subtitles, with their language, are in the player's own menu
+- Our own player: up to 1080p at 30 fps or 720p at 60 fps, with a choice of quality, subtitles and speed. It plays on in
+  the background
+- When YouTube does not give a video to it, YouTube's embedded player takes over, driven by our controls
 - A small player in the corner while you look for something else
 - Goes on where you stopped
 - Three themes: Sky, Denim and Purple
@@ -15,15 +16,15 @@ A YouTube player for 32-bit iPads on iOS 9, such as the iPad 3, in its own pixel
 **Status:** in use on an iPad 3, and still changing; the picture is a mock-up. See
 [docs/handoff.md](docs/handoff.md).
 
-Searches and lists come from YouTube's private API, without permission. That is against YouTube's terms of service, and it
-can stop working at any time. Videos play in the embedded player that YouTube offers for this. It may show ads, and stops when the app is left.
+It uses YouTube's private API without permission, which is against YouTube's terms of service, and it can stop working
+at any time.
 
 ## Install
 
 Needs AppSync Unified on the iPad and libimobiledevice on the PC. Connect the iPad over USB:
 
 ```bash
-ideviceinstaller install packages/io.github.hery21.oldtube_0.7.1.ipa
+ideviceinstaller install packages/io.github.hery21.oldtube_0.8.0.ipa
 ```
 
 ## Use
@@ -57,24 +58,29 @@ afcclient put google.json /OldTube/google.json
 
 Then choose Setup, Sign in with Google.
 
-## If searches stop working
+## If YouTube stops accepting the app
 
-For searches and lists the app poses as YouTube's mobile website. When YouTube no longer accepts its version, a new one can
-go in a file, without building the app again. Take current values for `mweb` from yt-dlp
-(`yt_dlp/extractor/youtube/_base.py`):
+The app poses as two of YouTube's own clients. When YouTube retires one, its replacement can go in a file, without
+building the app again. Take current values from yt-dlp (`yt_dlp/extractor/youtube/_base.py`):
 
 ```json
 {
-  "id": "2",
-  "userAgent": "...",
-  "client": { "clientName": "MWEB", "clientVersion": "...", "hl": "en", "gl": "US" }
+  "player": {
+    "id": "101",
+    "userAgent": "...",
+    "client": { "clientName": "VISIONOS", "clientVersion": "1.02", "hl": "en", "gl": "US" }
+  }
 }
 ```
 
-Name it `client.json`, copy it over, and restart the app:
+`"lists"`, for searches and other lists, has the same form. Copy the file over, then restart the app:
 
 ```bash
-afcclient put client.json /OldTube/client.json
+afcclient mkdir /OldTube
+```
+
+```bash
+afcclient put clients.json /OldTube/clients.json
 ```
 
 ## Build
@@ -96,7 +102,7 @@ make -C Tests
 ## Layout
 
 - `Sources/Core`: logic in plain Foundation, tested on Linux with GNUstep.
-- `Sources/App`: UIKit and WebKit. Tested on the device only.
+- `Sources/App`: UIKit, AVFoundation and WebKit. Tested on the device only.
 - `Resources`, `control`: app and package metadata, icons, and the font
   [Galmuri](https://github.com/quiple/galmuri) (SIL Open Font License 1.1).
 - `docs`: [plan](docs/plan.md), [handoff](docs/handoff.md), [iPad checklist](docs/device-checklist.md) and

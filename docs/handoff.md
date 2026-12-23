@@ -4,16 +4,21 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 ## Now (2026-12-23)
 
-**Videos play on the iPad, in YouTube's own embedded player** (seen by the user with 0.5.1). Our own way of getting streams
-was refused for every video by YouTube's bot check, and is gone. No PC and no disguise is needed.
+**0.8.0 is built, and not yet seen on the iPad.** It plays videos with **our own player first**. If YouTube refuses the
+streams, it does not ask again: YouTube's embedded player takes over for that video.
 
-**0.7.1 is built, and not yet seen on the iPad.** Since 0.6.0 our own controls drive the embedded player through YouTube's
-IFrame API, and the bars are low. 0.7.0 answers the user's notes, probably made with 0.5.1: landscape first shows the
-details beside the picture; one key expands and shrinks; a small player goes on in a corner; searches are a list; For
-you has 4 columns in landscape and 3 in portrait, with smaller titles on up to 3 lines; the quality is shown. 0.7.1 brings back YouTube's own controls inside the picture (0.6.0 had hidden
-them with `controls=0`), because only its gear menu can choose the quality and the subtitle language.
+What the user saw:
 
-**Next:** walk [device-checklist.md](device-checklist.md) with 0.7.1. First of all: do our controls work?
+| Version | Seen |
+|---|---|
+| 0.5.0 | YouTube refused the streams of every video ("confirm you're not a bot") |
+| 0.5.1 | Videos played, with our quality and subtitle keys. Those were hidden for the embedded player, so this was our own player: YouTube no longer refused. The same code as in 0.5.0 |
+| 0.6.0 to 0.7.1 | Our streams had been removed, on the wrong belief that 0.5.1 played in the embedded player. The user missed quality and subtitles. The embedded player shows no gear on the iPad |
+
+Refusals can come back at any time. **Do not** answer them with more attempts, other clients or tokens.
+
+**Next:** walk [device-checklist.md](device-checklist.md) with 0.8.0. The log says which player is used: "Using YouTube's
+player", or "Ready to play" for ours.
 
 ### Written without seeing it work
 
@@ -30,15 +35,18 @@ them with `controls=0`), because only its gear menu can choose the quality and t
 
 ### Limits of the embedded player
 
+They do not hold for our own player.
+
 YouTube's rules and API set these, so do not work around them: nothing may cover the player (so speed has no menu), it must be
-at least 200 points high, the API cannot choose the quality (the player's own menu can), there may be ads, it stops in the background, and some owners allow their videos only on YouTube itself (hold
+at least 200 points high, the API cannot choose the quality, there may be ads, it stops in the background, and some owners allow their videos only on YouTube itself (hold
 the video, "Open in Safari").
 
 ## How the app works
 
 Core (`Sources/Core`, plain functions and small classes, all tested):
 
-- `YTInnerTube`: requests for searches and related videos, as YouTube's mobile website.
+- `YTInnerTube`: requests, and the two clients the app poses as. `YTPlayerInfo`: the player's reply.
+- `YTMasterPlaylist`: which variants the iPad can play, qualities, sound track. `YTCues`: subtitles.
 - `YTEmbed`: the page with YouTube's player, its messages to the app, and what its errors mean.
 - `YTVideoPage`: finds videos and playlists anywhere in a list reply. `YTFeed`: RSS feeds of channels.
 - `YTLibrary`: history with positions, watch later, subscriptions, in one JSON file.
@@ -51,8 +59,11 @@ App (`Sources/App`):
 - `YTRootViewController`: Home and sign-in below, the watch screen above them, and its small form in a corner.
 - `YTHomeViewController`: For you, search and kept videos, in one place. `YTForYou` puts the recommendations together.
 - `YTWatchViewController`: picture, details, next videos, in three layouts: details, expanded, mini.
-- `YTPlayback` plays one video in a `WKWebView`: position, speed, subtitles, sponsors, history, log. **It is the only class
-  that knows how a video is played.**
+- `YTPlayback` plays one video: what both players share, such as history and sponsors. `YTStreamPlayback` is our own
+  player, `YTEmbedPlayback` is YouTube's in a `WKWebView`. `YTWatchViewController` goes from the first to the second.
+- `YTStreamLoader` is the only class that knows where streams come from. It gets a visitor ID, asks for the player as
+  `VISIONOS`, downloads the HLS master playlist, and gives `AVPlayer` a `ytplaylist://` address that it answers with
+  the filtered playlist.
 - `YTPictureView` holds the player, `YTPlayerControls` is the bar below it.
 - `YTSetupView`, `YTSignInViewController`. The parts they are made of are listed in [design.md](design.md).
 
@@ -60,8 +71,9 @@ App (`Sources/App`):
 
 | Fact | Source |
 |---|---|
-| YouTube's embedded player works on iOS 9.3.6 | The user, with 0.5.1 |
-| `VISIONOS` with a visitor ID is refused from the iPad, though it was accepted from the cloud | The user, with 0.5.0 |
+| Our own player plays on iOS 9.3.6 | Concluded from the keys the user saw in 0.5.1 |
+| YouTube's embedded player opens on iOS 9.3.6, without a gear | The user, with 0.7.1 |
+| `VISIONOS` with a visitor ID is refused at times, and accepted at others, from the same iPad | The user, with 0.5.0 and 0.5.1 |
 | Client `IOS` gave HLS for 1 video of 6; direct files of the others stopped after about 1 MB | Test from the home network, 2026-12-21 (`yt-stream-app/ANALYSIS.md` on the user's Ubuntu PC) |
 | An `/embed/` address opened directly gives error 153 | The player wants to know who embeds it. The app gives its bundle ID, as YouTube asks |
 
@@ -87,7 +99,7 @@ App (`Sources/App`):
 | 12-23 | Objective-C, no dependencies | Swift for armv7 on iOS 9 was ruled out in reader-ipad3; no library is needed so far |
 | 12-23 | `.ipa` with Theos, not a `.deb` | The install route proven in the user's other two apps |
 | 12-23 | RSS for the subscription feed | Public, dated, and needs no client |
-| 12-23 | YouTube's embedded player instead of our own streams | The only source that works, and the one YouTube permits. It replaces the first two decisions here |
+| 12-23 | Our own player first, YouTube's embedded player if the streams are refused | The user wants quality and subtitles. The second always works, and is the way YouTube permits |
 | 12-23 | A small player inside the app, no iOS picture in picture | iOS 9 has it only from the iPad Air and mini 2 on, not on the iPad 3 |
 | 12-23 | No PoToken or anti-bot workarounds; route B instead | See the gate in the plan |
 
@@ -108,6 +120,7 @@ App (`Sources/App`):
 - `NSURLSession` is in CFNetwork on iOS 9: link it.
 - The SDK's private frameworks have a WebKit without headers, which Theos finds first: see the Makefile. Check that a
   package was really built before pushing.
+- "It works now" does not say what works. Ask, or read the log, before removing the other way of doing it.
 - YouTube's stream and playlist URLs contain the viewer's IP address. Never log them.
 
 ## Sessions
@@ -118,4 +131,5 @@ App (`Sources/App`):
   M3 to M6 (0.4.0). After several rounds of design, a smaller app in white and blue pixel art with a rabbit (0.5.0).
 - **2026-12-23** (cloud, the user tested on the iPad): 0.5.0 opens; every video is refused by YouTube's bot check. 0.5.1 fell
   back to YouTube's embedded player, which plays. 0.6.0 is built on it, with our controls and lower bars. 0.7.0 answers
-  the user's first notes on using it.
+  the user's first notes on using it. 0.8.0 brings back our own
+  player, which had worked in 0.5.1, with the embedded one behind it.
