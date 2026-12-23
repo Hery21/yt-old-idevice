@@ -8,12 +8,14 @@ HEADERS := $(wildcard *.h ../Sources/Core/*.h)
 FLAGS   := -target x86_64-unknown-linux-gnu -fobjc-runtime=gcc \
            $(filter-out -MMD -MP,$(shell gnustep-config --objc-flags)) \
            -isystem $(shell gcc -print-file-name=include) \
-           -I../Sources/Core -Wall -Wextra -Werror -Wno-unused-parameter
+           -I.. -I../../Sources/Core -Wall -Wextra -Werror -Wno-unused-parameter
 
 .PHONY: test
 test: build/tests
 	$<
 
+# gcc links, because Theos's clang would pick up Apple's linker.
 build/tests: $(SOURCES) $(HEADERS) Makefile
-	@mkdir -p build
-	$(CLANG) $(FLAGS) $(SOURCES) $(shell gnustep-config --base-libs) -o $@
+	@rm -rf build && mkdir build
+	cd build && $(CLANG) $(FLAGS) -c $(addprefix ../,$(SOURCES))
+	gcc build/*.o $(shell gnustep-config --base-libs) -o $@
