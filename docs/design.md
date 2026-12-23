@@ -1,6 +1,6 @@
 # Design
 
-**Status: third round of concepts, 2026-12-23. The user has not chosen yet. Do not build before they do.**
+**Status: fourth round, 2026-12-23. The user has not chosen yet. Do not build before they do.**
 
 The user saw a picture of the first round and found it too childish and feminine. They want it more masculine, with the
 retro technology of the TVA in "Loki" and of the 2025 "Fantastic Four" film. Take the mood of both, never their logos,
@@ -11,25 +11,27 @@ style, "Soft Pixel Nostalgia": 16/32-bit pixel art, soft Y2K colours, deadpan hu
 eyes and straight mouths, never cute faces. Each project gets its own subject. CTML already has computer monitors with
 faces, so none here, and the present TV icon goes too.
 
-The second round, screens drawn as machines of wood and metal, was "quite terrible" and "too crowded". So: **the
-interface is not an object.** No frames, screws, vents, dials, wood or metal. The period shows in colour, type and
-proportion, and in one small pixel object per screen.
+The second round decorated everything (wood, screws, dials): "too crowded". The third decorated nothing: "too plain".
+So: **one rich place per screen, the rest calm.**
 
-## Concepts
+## Direction: After Hours
 
-1. **After Hours (recommended).** An office at night with one lamp on. Near-black brown, cream text, amber for the one
-   thing that matters. The object is a desk lamp.
-2. **Form 12-B.** The paperwork of a 1970s bureau. Cream page, dark type, thin rules, large numbers, one orange stamp.
-   The object is a rubber stamp.
-3. **Model One.** A 1960s space-age appliance, reduced to flat blocks. Powder blue and cream, one orange key. The object
-   is a small, squat robot.
+The night shift in an archive that nobody remembers founding, about 1970. Dark brown, cream and amber from the TVA side;
+powder blue and clean space-age shapes from the Fantastic Four side.
 
-## Calm rules
+Now being asked: how rich? Three strengths of the same screen.
 
-- At least half of a screen is empty. Two columns of large videos, not three of small ones.
-- Three colours on a screen: background, text, one accent. Thumbnails bring the rest.
-- Flat surfaces. No texture, no outline round everything, no shadow except on what can be pressed.
-- Pixels show in the type, icons and the one object, not in decoration.
+1. **Graphic:** 1970s stripes and blocks of colour, no scene.
+2. **One scene (recommended):** a pixel-art view of the archive at night across the top quarter. Below it, flat and calm.
+3. **Scene and keys:** as 2, with solid navigation keys and label plates that look pressable.
+
+The scene is where the app has a life of its own: it changes from tab to tab, and the night clerk in it does little.
+
+## What stays calm
+
+- Everything below the rich place: flat background, two columns of large videos, no texture, screws, vents or dials.
+- Background, text, amber and powder blue. Thumbnails bring the rest.
+- While a video plays there is no scene at all.
 
 ## Rules for any concept
 
