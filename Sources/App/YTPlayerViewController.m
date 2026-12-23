@@ -3,9 +3,10 @@
 #import <AVKit/AVKit.h>
 
 #import "YTStreamLoader.h"
+#import "YTVideoID.h"
 
 // "Sintel" by the Blender Foundation (CC BY 3.0): H.264 up to 1080p at 24 fps.
-static NSString *const VideoID = @"eRsGyueVLvQ";
+static NSString *const FirstVideoID = @"eRsGyueVLvQ";
 
 /// An error without its user info, which can hold stream URLs and with them the user's IP address.
 static NSString *Describe(NSError *error) {
@@ -14,7 +15,9 @@ static NSString *Describe(NSError *error) {
     return cause ? [line stringByAppendingFormat:@", caused by %@", Describe(cause)] : line;
 }
 
-@interface YTPlayerViewController ()
+@interface YTPlayerViewController () <UITextFieldDelegate>
+@property (nonatomic, copy) NSString *videoID;
+@property (nonatomic, strong) UITextField *linkField;
 @property (nonatomic, strong) AVPlayerViewController *playerController;
 @property (nonatomic, strong) UISegmentedControl *qualityControl;
 @property (nonatomic, strong) UITextView *logView;
@@ -29,6 +32,16 @@ static NSString *Describe(NSError *error) {
     self.view.backgroundColor = [UIColor whiteColor];
     [self addPlayer];
 
+    self.linkField = [[UITextField alloc] init];
+    self.linkField.borderStyle = UITextBorderStyleRoundedRect;
+    self.linkField.placeholder = @"YouTube link or video ID";
+    self.linkField.clearButtonMode = UITextFieldViewModeAlways;
+    self.linkField.keyboardType = UIKeyboardTypeURL;
+    self.linkField.returnKeyType = UIReturnKeyGo;
+    self.linkField.autocapitalizationType = UITextAutocapitalizationTypeNone;
+    self.linkField.autocorrectionType = UITextAutocorrectionTypeNo;
+    self.linkField.delegate = self;
+
     self.qualityControl = [[UISegmentedControl alloc] initWithItems:@[ @"720", @"1080" ]];
     self.qualityControl.selectedSegmentIndex = 0;
     [self.qualityControl addTarget:self action:@selector(play) forControlEvents:UIControlEventValueChanged];
@@ -37,8 +50,9 @@ static NSString *Describe(NSError *error) {
     self.logView.editable = NO;
     self.logView.font = [UIFont fontWithName:@"Menlo" size:11];
 
+    // The link field is on top, where the keyboard cannot cover it.
     UIStackView *stack = [[UIStackView alloc]
-        initWithArrangedSubviews:@[ self.playerController.view, self.qualityControl, self.logView ]];
+        initWithArrangedSubviews:@[ self.linkField, self.playerController.view, self.qualityControl, self.logView ]];
     stack.axis = UILayoutConstraintAxisVertical;
     stack.spacing = 8;
     stack.translatesAutoresizingMaskIntoConstraints = NO;
@@ -52,7 +66,20 @@ static NSString *Describe(NSError *error) {
     ]];
     [self.playerController didMoveToParentViewController:self];
 
+    self.videoID = FirstVideoID;
     [self play];
+}
+
+- (BOOL)textFieldShouldReturn:(UITextField *)textField {
+    NSString *videoID = YTVideoIDFromText(textField.text);
+    if (videoID) {
+        [textField resignFirstResponder];
+        self.videoID = videoID;
+        [self play];
+    } else {
+        [self log:@"That is not a YouTube link or video ID"];
+    }
+    return NO;
 }
 
 - (void)addPlayer {
@@ -87,7 +114,7 @@ static NSString *Describe(NSError *error) {
     NSInteger maxHeight = [self.qualityControl titleForSegmentAtIndex:(NSUInteger)self.qualityControl.selectedSegmentIndex].integerValue;
     self.logView.text = nil;
     [self log:[NSString stringWithFormat:@"iOS %@, video %@, up to %ldp", [UIDevice currentDevice].systemVersion,
-                                         VideoID, (long)maxHeight]];
+                                         self.videoID, (long)maxHeight]];
 
     YTStreamLoader *loader = [[YTStreamLoader alloc] init];
     __weak typeof(self) weakSelf = self;
@@ -97,7 +124,7 @@ static NSString *Describe(NSError *error) {
         if (weakLoader == weakSelf.loader) [weakSelf log:line];
     };
     self.loader = loader;
-    [loader loadVideo:VideoID maxHeight:maxHeight completion:^(AVURLAsset *asset, NSError *error) {
+    [loader loadVideo:self.videoID maxHeight:maxHeight completion:^(AVURLAsset *asset, NSError *error) {
         if (!weakLoader || weakLoader != weakSelf.loader) return;
         if (!asset) return [weakSelf log:[NSString stringWithFormat:@"FAILED: %@", Describe(error)]];
         [player replaceCurrentItemWithPlayerItem:[AVPlayerItem playerItemWithAsset:asset]];

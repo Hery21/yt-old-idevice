@@ -1,6 +1,6 @@
 Package: io.github.hery21.oldtube
 Name: OldTube
-Version: 0.1.0
+Version: 0.2.0
 Architecture: iphoneos-arm
 Depends: firmware (>= 9.0)
 Maintainer: Hery21
