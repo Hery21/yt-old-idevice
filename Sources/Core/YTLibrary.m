@@ -159,4 +159,12 @@ static void RemoveEntry(NSMutableArray *entries, NSString *idKey, NSString *entr
     [self save];
 }
 
+- (void)addSubscriptions:(NSArray *)channels {
+    for (NSDictionary *channel in channels) {
+        RemoveEntry(self.subscriptionEntries, @"id", [channel objectForKey:@"id"]);
+        [self.subscriptionEntries addObject:channel];
+    }
+    [self save];
+}
+
 @end

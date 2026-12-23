@@ -114,6 +114,13 @@ static void KeepsSubscriptionsByName(void) {
     YTAssert([Library() isSubscribedTo:@"UC3"]);
 }
 
+static void AddsManySubscriptionsAtOnce(void) {
+    YTLibrary *library = Library();
+    [library setSubscribed:YES toChannel:@"UC1" name:@"old name"];
+    [library addSubscriptions:@[ @{ @"id" : @"UC1", @"name" : @"a" }, @{ @"id" : @"UC2", @"name" : @"b" } ]];
+    YTAssertEqual([[[Library() subscriptions] valueForKey:@"name"] componentsJoinedByString:@" "], @"a b");
+}
+
 static void SetsADamagedFileAside(void) {
     [@"{\"history\":[" writeToFile:Path() atomically:YES encoding:NSUTF8StringEncoding error:NULL];
     YTLibrary *library = Library();
@@ -137,6 +144,7 @@ static void SkipsEntriesItCannotRead(void) {
 void YTRunLibraryTests(void) {
     void (*tests[])(void) = { StartsEmpty, KeepsHistoryWithTheLatestFirst, StartsOverWhatWasBarelyBegunOrFinished,
                               ForgetsHistory, LimitsHistory, KeepsWatchLater, KeepsSubscriptionsByName,
+                              AddsManySubscriptionsAtOnce,
                               SetsADamagedFileAside, SkipsEntriesItCannotRead };
     for (size_t i = 0; i < sizeof(tests) / sizeof(*tests); i++) {
         Reset();

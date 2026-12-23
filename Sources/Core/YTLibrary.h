@@ -33,5 +33,7 @@
 - (NSArray *)subscriptions;
 - (BOOL)isSubscribedTo:(NSString *)channelID;
 - (void)setSubscribed:(BOOL)subscribed toChannel:(NSString *)channelID name:(NSString *)name;
+/// Takes dictionaries like those of `subscriptions`. A channel that is already there gets the new name.
+- (void)addSubscriptions:(NSArray *)channels;
 
 @end
