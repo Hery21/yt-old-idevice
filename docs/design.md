@@ -1,6 +1,10 @@
 # Design
 
-**Status: concepts proposed on 2026-12-23. The user has not chosen yet. Do not draw or build before they do.**
+**Status: second round of concepts, 2026-12-23. The user has not chosen yet. Do not build before they do.**
+
+The user saw a picture of the first round and found it too childish and feminine. They want it more masculine, with the
+retro technology of the TVA in "Loki" and of the 2025 "Fantastic Four" film. Take the mood of both, never their logos,
+characters or props. Pixel art and deadpan humour stay.
 
 The user wants no stock iOS look anywhere: every bar, button, menu, list, pop-up and player control is ours, in their
 style, "Soft Pixel Nostalgia": 16/32-bit pixel art, soft Y2K colours, deadpan humour. Ordinary objects with tiny square
@@ -9,18 +13,20 @@ faces, so none here, and the present TV icon goes too.
 
 ## Concepts
 
-1. **Last Rental (recommended).** A neighbourhood video rental shop, late in the evening. Videos are tapes on shelves.
-   The character is a video cassette: its two reels are its eyes.
-2. **Channel 0.** A tiny TV station that broadcasts at 3 a.m. Lists are programme guides. The presenter is a pigeon.
-3. **Snack Machine.** Videos are drinks behind glass, with number buttons. The character is a can that is never chosen.
-4. **Pocket Cart.** A handheld console and a case of cartridges. The character is a cartridge that needs to be blown on.
+1. **The Archive (recommended).** From Last Rental: the tape archive of an office nobody remembers founding. Walnut,
+   steel drawers, amber screens. The character is a heavy archive tape.
+2. **Night Desk.** From Channel 0: a 1960s broadcast control room at 3 a.m. The pigeon stays, as the night engineer.
+3. **Flight Deck.** New, the most like Fantastic Four: the bridge of an optimistic 1960s spacecraft, used only to watch
+   videos. The character is a squat service robot.
+4. **Field Unit.** From Pocket Cart: a rugged portable recorder in a metal case. The character is the unit itself.
 
 ## Rules for any concept
 
 - **Grid:** one art pixel is 2 x 2 points, which is 4 x 4 on the iPad 3's screen. The screen is 384 x 512 art pixels.
   Everything sits on that grid. Sprites are small PNGs enlarged with nearest neighbour.
-- **Colours:** ink `#3A2A4D`, night `#241B36`, cream `#F6EBD9`, lavender `#C3B4E6`, mint `#A9DCCB`, pink `#E6B4C2`,
-  blue `#8CA8CE`, quiet text `#6F5F82`. At most three pastels on a screen.
+- **Colours:** ink `#2A211C`, walnut `#6B4530`, cream `#E9DCC0`, burnt orange `#C8642B`, amber `#E0A23A`, olive
+  `#6E7049`, petrol `#2F5D62`, powder blue `#8FB0BF`. No pink or lavender. Mostly dark or neutral, with one warm accent.
+- **Shapes:** heavy, wide and squared, with bevelled corners. Screws, vents, labels, switches. No arms, legs or blushes.
 - **Depth:** a 1-pixel ink outline, one lighter and one darker step inside. A pressed button moves down 1 pixel.
 - **Type:** a pixel font with Latin and Korean, free to include. Galmuri is the candidate: check its licence and which
   scripts it covers. Text may use a grid twice as fine, because titles must stay readable.
