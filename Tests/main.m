@@ -2,6 +2,7 @@
 
 int YTTestFailures = 0;
 
+void YTRunFeedTests(void);
 void YTRunInnerTubeTests(void);
 void YTRunLibraryTests(void);
 void YTRunMasterPlaylistTests(void);
@@ -11,6 +12,7 @@ void YTRunVideoPageTests(void);
 
 int main(void) {
     @autoreleasepool {
+        YTRunFeedTests();
         YTRunInnerTubeTests();
         YTRunLibraryTests();
         YTRunMasterPlaylistTests();

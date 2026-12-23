@@ -9,6 +9,7 @@
     NSString *_channelID;
     NSString *_length;
     NSString *_details;
+    NSDate *_published;
 }
 
 @property (nonatomic, copy) NSString *videoID;
@@ -19,6 +20,9 @@
 @property (nonatomic, copy) NSString *length;
 /// Such as "23M views · 12 years ago".
 @property (nonatomic, copy) NSString *details;
+
+/// Only known for videos from a feed.
+@property (nonatomic, copy) NSDate *published;
 
 /// A 16:9 picture, 320 x 180.
 - (NSURL *)thumbnailURL;
