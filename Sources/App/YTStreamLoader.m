@@ -30,7 +30,7 @@ static NSString *const AssetHeadersKey = @"AVURLAssetHTTPHeaderFieldsKey";
             if (!info) return completion(nil, error);
 
             NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:info.playlistURL];
-            [request setValue:YTUserAgent forHTTPHeaderField:@"User-Agent"];
+            [request setValue:YTPlayerUserAgent() forHTTPHeaderField:@"User-Agent"];
             [self send:request completion:^(NSData *playlist, NSError *error) {
                 if (!playlist) return completion(nil, error);
                 self.originalPlaylist = [[NSString alloc] initWithData:playlist encoding:NSUTF8StringEncoding];
@@ -54,7 +54,7 @@ static NSString *const AssetHeadersKey = @"AVURLAssetHTTPHeaderFieldsKey";
     NSString *playlist = YTFilteredMasterPlaylist(self.originalPlaylist, quality, self.audioTrackID);
     self.servedPlaylist = [playlist dataUsingEncoding:NSUTF8StringEncoding];
     AVURLAsset *asset = [AVURLAsset URLAssetWithURL:[NSURL URLWithString:PlaylistURL]
-                                            options:@{ AssetHeadersKey : @{ @"User-Agent" : YTUserAgent } }];
+                                            options:@{ AssetHeadersKey : @{ @"User-Agent" : YTPlayerUserAgent() } }];
     [asset.resourceLoader setDelegate:self queue:dispatch_get_main_queue()];
     return asset;
 }

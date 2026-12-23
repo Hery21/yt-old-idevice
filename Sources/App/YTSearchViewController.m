@@ -119,7 +119,7 @@ static const CGFloat Spacing = 16;
        willDisplayCell:(UICollectionViewCell *)cell
     forItemAtIndexPath:(NSIndexPath *)indexPath {
     BOOL nearTheEnd = (NSUInteger)indexPath.item + 8 >= self.videos.count;
-    if (nearTheEnd && self.continuation) [self load:YTNextSearchPageRequest(self.continuation)];
+    if (nearTheEnd && self.continuation) [self load:YTNextPageRequest(YTSearchRequest(@""), self.continuation)];
 }
 
 - (void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath {
