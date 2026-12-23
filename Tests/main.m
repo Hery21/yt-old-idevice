@@ -2,21 +2,25 @@
 
 int YTTestFailures = 0;
 
+void YTRunCuesTests(void);
 void YTRunFeedTests(void);
 void YTRunInnerTubeTests(void);
 void YTRunLibraryTests(void);
 void YTRunMasterPlaylistTests(void);
 void YTRunPlayerInfoTests(void);
+void YTRunSponsorBlockTests(void);
 void YTRunVideoIDTests(void);
 void YTRunVideoPageTests(void);
 
 int main(void) {
     @autoreleasepool {
+        YTRunCuesTests();
         YTRunFeedTests();
         YTRunInnerTubeTests();
         YTRunLibraryTests();
         YTRunMasterPlaylistTests();
         YTRunPlayerInfoTests();
+        YTRunSponsorBlockTests();
         YTRunVideoIDTests();
         YTRunVideoPageTests();
     }
