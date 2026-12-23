@@ -116,6 +116,9 @@ datacenter addresses, so it does **not** show what a home connection gets.
 
 ## Suggested design for our app
 
+Target: the owner's iPad 3, iOS 9.3.6, jailbroken, so the app can be installed without Apple
+signing.
+
 Constraints: iPad 3 has a 32-bit A5X and 1 GB RAM. No Swift UI frameworks, no VP9/AV1
 hardware decoding, and no fragmented-MP4 HLS (that arrived in iOS 10).
 
@@ -126,6 +129,8 @@ hardware decoding, and no fragmented-MP4 HLS (that arrived in iOS 10).
 - Milestones:
   1. Search, thumbnails, tap to play 360p progressive.
   2. 480p/720p through resource loader + `AVMutableComposition`; H.264, prefer 30 fps.
+     Then try 1080p30 H.264. YTNine's 720p limit is its own choice, not proof of a hardware
+     limit; the owner reports high-resolution YouTube Music videos playing on this iPad.
   3. Channels, playlists, local history and subscriptions (no Google account needed).
 - Fallback if on-device extraction stops working: a small home server running yt-dlp and
   ffmpeg, sending ordinary HLS (MPEG-TS, H.264/AAC) to the same app.
