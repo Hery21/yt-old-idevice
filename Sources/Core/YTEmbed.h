@@ -6,8 +6,7 @@
 NSURL *YTEmbedOrigin(NSString *bundleID);
 
 /// A page that contains only the player. It has to be loaded with `origin` as its address.
-/// `start` is in seconds. The player keeps its own controls, which show when it is tapped: only its menu can choose the
-/// quality and the language of the subtitles.
+/// `start` is in seconds. The player keeps its own controls, which show when it is tapped.
 /// Nil if `videoID` is not a video ID.
 ///
 /// The page sends messages to the handler "player": dictionaries with "event", which is "ready", "error" (with "code")

@@ -4,4 +4,4 @@
 packages/
 build/
 google.json
-client.json
+clients.json

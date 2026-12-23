@@ -1,5 +1,6 @@
 #import "YTWatchViewController.h"
 
+#import "YTEmbedPlayback.h"
 #import "YTForYou.h"
 #import "YTInnerTube.h"
 #import "YTKey.h"
@@ -9,6 +10,7 @@
 #import "YTPlayback.h"
 #import "YTPlayerControls.h"
 #import "YTSettings.h"
+#import "YTStreamPlayback.h"
 #import "YTVideo.h"
 #import "YTVideoGrid.h"
 
@@ -48,6 +50,8 @@
     self.statusBar = [[UIView alloc] init];
     self.statusBar.backgroundColor = YTUIColor(theme.bar);
     self.pictureView = [[YTPictureView alloc] init];
+    // YouTube's player keeps its touches to itself.
+    [self.pictureView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(didTapPicture)]];
     self.controls = [self controlsWithTheme:theme];
     self.darkControls = [self controlsWithTheme:YTThemeWithID(YTThemeDenim)];
     self.backKey = [YTKey keyWithIcon:YTIconBack name:@"Back" target:self action:@selector(didTapClose)];
@@ -92,6 +96,7 @@
 - (YTPlayerControls *)controlsWithTheme:(YTTheme)theme {
     YTPlayerControls *controls = [[YTPlayerControls alloc] initWithTheme:theme];
     __weak typeof(self) weakSelf = self;
+    controls.menuView = self.view;
     controls.toggleExpanded = ^{ weakSelf.layout = weakSelf.layout == YTWatchExpanded ? YTWatchDetails : YTWatchExpanded; };
     return controls;
 }
@@ -209,6 +214,11 @@
     self.close();
 }
 
+- (void)didTapPicture {
+    if (self.layout == YTWatchMini) return [self open];
+    if (self.playback.usesOurControls) [self togglePlaying];
+}
+
 - (void)togglePlaying {
     [self.playback togglePlaying];
 }
@@ -221,12 +231,17 @@
     [self.playback stop];
     self.video = video;
     self.logView.text = nil;
-    self.playback = [[YTPlayback alloc] initWithVideo:video delegate:self];
-    self.controls.playback = self.darkControls.playback = self.playback;
-    self.pictureView.playerView = self.playback.view;
     [self showDetails];
     [self.grid loadRequest:YTRelatedVideosRequest(video.videoID)];
-    [self.playback start];
+    [self startPlayback:[[YTStreamPlayback alloc] initWithVideo:video delegate:self]];
+}
+
+- (void)startPlayback:(YTPlayback *)playback {
+    self.playback = playback;
+    self.controls.playback = self.darkControls.playback = playback;
+    self.pictureView.playerView = playback.view;
+    [playback start];
+    [self playbackDidChange:playback];
 }
 
 - (void)stop {
@@ -240,6 +255,11 @@
 
 - (void)playbackDidChange:(YTPlayback *)playback {
     if (playback != self.playback) return;
+    if (playback.failure && [playback isKindOfClass:[YTStreamPlayback class]]) {
+        // We ask for the streams once. If YouTube does not give them, its own player shows the video.
+        [playback stop];
+        return [self startPlayback:[[YTEmbedPlayback alloc] initWithVideo:self.video delegate:self]];
+    }
     [self.controls refresh];
     [self.darkControls refresh];
     [self.pictureView showLoading:playback.loading failure:playback.failure];

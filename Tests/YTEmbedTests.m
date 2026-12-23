@@ -20,7 +20,7 @@ static void TellsWhoEmbedsThePlayer(void) {
 static void KeepsYouTubesOwnMenu(void) {
     NSString *page = YTEmbedPage(@"a_z-KE1bpKQ", 61.7, Origin());
     YTAssert(Has(page, @"&amp;start=61"));
-    // Only its menu can choose the quality and the language of the subtitles.
+    // Its menu can do what our controls cannot.
     YTAssert(page && !Has(page, @"controls=0"));
     // Its full-screen key would do nothing in our app, which has its own.
     YTAssert(Has(page, @"&amp;fs=0"));

@@ -1,18 +1,30 @@
 #import <Foundation/Foundation.h>
 
-/// Requests for lists of videos, to YouTube's private "InnerTube" API, as its mobile website makes them.
-/// YTVideoPageFromReply reads the replies.
+/// Requests to YouTube's private "InnerTube" API, and readers for its replies.
+/// Players are asked for as the visionOS app, whose stream URLs need no signature or token.
+/// Lists are asked for as the mobile website.
 
 extern NSString *const YTInnerTubeErrorDomain;
 
-/// Replaces the built-in client, for when YouTube stops accepting it. `file` is JSON:
-/// {"id": "2", "userAgent": "…", "client": {"clientName": "…", "clientVersion": "…"}}
-/// Nil brings back the built-in one. Returns NO, and changes nothing, if the file is unusable.
-BOOL YTUseClient(NSData *file);
+/// The user agent that YouTube expects with the player request and with its streams.
+NSString *YTPlayerUserAgent(void);
 
-/// Searches for videos only: no channels, playlists or films.
+/// Replaces the built-in clients, for when YouTube stops accepting them. `file` is JSON:
+/// {"player": {"id": "101", "userAgent": "…", "client": {"clientName": "…", "clientVersion": "…"}}, "lists": {…}}
+/// Either one may be left out. Nil brings back both. Returns NO, and changes nothing, if the file is unusable.
+BOOL YTUseClients(NSData *file);
+
+/// Asks for an anonymous visitor ID, which the player request needs.
+NSURLRequest *YTVisitorRequest(void);
+NSString *YTVisitorDataFromReply(NSData *reply, NSError **error);
+
+/// Asks how to play a video. YTPlayerInfoFromReply reads the reply.
+NSURLRequest *YTPlayerRequest(NSString *videoID, NSString *visitorData);
+
+/// Searches for videos only: no channels, playlists or films. YTVideoPageFromReply reads the reply.
 NSURLRequest *YTSearchRequest(NSString *query);
 
+// Other lists that YTVideoPageFromReply reads.
 NSURLRequest *YTChannelVideosRequest(NSString *channelID);
 NSURLRequest *YTChannelPlaylistsRequest(NSString *channelID);
 NSURLRequest *YTPlaylistRequest(NSString *playlistID);

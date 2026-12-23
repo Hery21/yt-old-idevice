@@ -6,14 +6,14 @@
 #import "YTVideo.h"
 #import "YTVideoID.h"
 
-/// Can be put there over USB if YouTube stops accepting the built-in client. See the README.
-static NSString *const ClientPath = @"/var/mobile/Media/OldTube/client.json";
+/// Can be put there over USB if YouTube stops accepting the built-in clients. See the README.
+static NSString *const ClientsPath = @"/var/mobile/Media/OldTube/clients.json";
 
 @implementation YTAppDelegate
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    NSData *client = [NSData dataWithContentsOfFile:ClientPath];
-    if (client) NSLog(@"OT client.json is %@", YTUseClient(client) ? @"in use" : @"unusable, so it is ignored");
+    NSData *clients = [NSData dataWithContentsOfFile:ClientsPath];
+    if (clients) NSLog(@"OT clients.json is %@", YTUseClients(clients) ? @"in use" : @"unusable, so it is ignored");
 
     self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
     [self makeScreens];
