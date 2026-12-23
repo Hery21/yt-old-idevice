@@ -10,7 +10,7 @@
 @synthesize details = _details;
 
 - (NSURL *)thumbnailURL {
-    return nil;
+    return [NSURL URLWithString:[NSString stringWithFormat:@"https://i.ytimg.com/vi/%@/mqdefault.jpg", self.videoID]];
 }
 
 @end
