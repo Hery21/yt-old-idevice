@@ -4,31 +4,29 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 ## Now (2026-12-23)
 
-**Version 0.4.0. Everything up to M6 is written; nothing has run on the iPad yet.** The core is tested on Linux. The
-screens compile and pass Clang's analyzer, but nobody has seen them, so expect fixes on the first run.
-
-**Waiting for the user: a choice of design concept** ([design.md](design.md)). It does not depend on the iPad.
+**Version 0.5.0: a new, smaller app in our own pixel-art look. Nothing has run on the iPad yet.** The core is tested on
+Linux, drawing included. The screens compile and pass Clang's analyzer, but nobody has seen them, so expect fixes.
 
 **Next step: the iPad.** In this order:
 
-1. Install, and walk the M1 part of [device-checklist.md](device-checklist.md). If nothing plays, stop there and read
-   the log: the rest can wait.
+1. Install, and walk "First of all" in [device-checklist.md](device-checklist.md). If nothing plays, stop there and read
+   the log.
 2. The ten-video test below, then the gate in the plan.
-3. The other parts of the checklist. Fix what fails, a test first where the core is at fault.
+3. The rest of the checklist. Fix what fails, a test first where the core is at fault.
 
 ### Written without seeing it work
-
-Look here first when something fails.
 
 | What | Why it is uncertain |
 |---|---|
 | Playing through the filtered playlist | Never tried on iOS 9 |
-| Channel, playlist and related lists | Their formats come from yt-dlp's source, not from a real reply. An empty list means the format differs: save a reply on the home PC, compare it with `YTVideoPage.m`, add a test |
-| Channel tab codes (`params`) | Known from other projects, not tried |
+| Related videos, and so For you | Their format comes from yt-dlp's source, not from a real reply. If they stay empty, save a reply on the home PC, compare it with `YTVideoPage.m`, add a test |
+| Our own layout and player | Sizes are worked out on paper. Seeking and full screen used to be iOS's work |
+| The pixel font | Whether it is sharp depends on where iOS puts the letters. If it is blurred, look at `YTLabel` |
+| Google sign-in | Written from Google's documentation. Nobody has a key yet |
 | Original sound of dubbed videos | The playlist's track names are as ytm-rs describes them |
 | Subtitles | YouTube may answer with an empty file without a PoToken. The log then says "0 lines" |
 | SponsorBlock | Its certificate may be too new for iOS 9. The log shows the error |
-| `clients.json` in `/var/mobile/Media/OldTube` | reader-ipad3 can read that folder in the same way |
+| `/var/mobile/Media/OldTube` | reader-ipad3 can read that folder in the same way |
 
 ### Ten-video test
 
@@ -57,17 +55,18 @@ Core (`Sources/Core`, plain functions and small classes, all tested):
 - `YTLibrary`: history with positions, watch later, subscriptions, in one JSON file.
 - `YTCues`, `YTSponsorBlock`, `YTVideoID`, `YTJSON`.
 
+- `YTTheme`, `YTArt`: colours and all pixel art. `YTRecommendations`, `YTGoogle`, `YTTimeText`.
+
 App (`Sources/App`):
 
+- `YTHomeViewController`: For you, search and kept videos, in one place. `YTForYou` puts the recommendations together.
+- `YTWatchViewController`: picture, details, next videos, full screen. Leaving it stops the video.
+- `YTPlayback` plays one video: position, speed, quality, new streams after a failure (at most twice), lock screen,
+  interruptions, subtitles, sponsors, log. It knows nothing about the screen.
 - `YTStreamLoader` is the only class that knows where streams come from. It gets a visitor ID, asks for the player as
   `VISIONOS`, downloads the HLS master playlist, and gives `AVPlayer` a `ytplaylist://` address that it answers with
   the filtered playlist. The video itself comes straight from YouTube. **Route B would replace only this class.**
-- `YTPlayback` plays one video: position, speed, quality, new streams after a failure (at most twice), lock screen,
-  interruptions, subtitles, sponsors, log.
-- `YTWatchViewController` shows it. Leaving the screen stops the video; coming back resumes it from the history.
-- `YTVideoListViewController` is the grid behind every list. Search, channel, subscriptions and library are small
-  subclasses; playlists and related videos use it directly.
-- `YTSettings`: choices, colours and the shared library. Changing the theme makes all screens anew.
+- `YTSetupView`, `YTSignInViewController`. The parts they are made of are listed in [design.md](design.md).
 
 ## What is known, and how
 
@@ -120,6 +119,9 @@ continue planning. If a tool call is blocked for this reason, do not work around
 - The first bot-check refusals came from requests without a visitor ID.
 - The cloud environment cannot reach `googlevideo.com`, so streams can only be tested at home.
 - Theos turns on Clang modules by default; clang 18 cannot build the iOS 9.3 SDK's modules, so they are off.
+- A fresh copy of the iOS 9.3 SDK cannot link `memcpy` and its like. reader-ipad3's notes have the fix; the user's own
+  Theos has it already.
+- A pending `performSelector:afterDelay:` keeps its target alive: stop things in `viewDidDisappear`, not in `dealloc`.
 - `NSURLSession` is in CFNetwork on iOS 9: link it.
 - YouTube's stream and playlist URLs contain the viewer's IP address. Never log them.
 
@@ -128,4 +130,4 @@ continue planning. If a tool call is blocked for this reason, do not work around
 - **2026-12-23** (cloud): analysed the IPAs and ytm-rs, built 0.1.0 test-first, moved to Theos, wrote this plan, then 0.2.0
   with a link field and a log readable over USB. The user chose to
   develop before testing; built M2 (0.3.0): search, thumbnails, watch screen, icon. Then, asked to go on as far as possible,
-  M3 to M6 (0.4.0). Proposed design concepts for a look of our own.
+  M3 to M6 (0.4.0). After several rounds of design, a smaller app in white and blue pixel art with a rabbit (0.5.0).

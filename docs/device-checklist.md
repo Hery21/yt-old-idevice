@@ -5,67 +5,60 @@ covers. ✓ = seen working on the iPad (with date), ✗ = seen failing, ☐ = no
 
 Before starting: Carbon active since the last reboot, Wi-Fi on.
 
-## M1: Proof of playback
+## First of all
 
 - ☐ `ideviceinstaller install` succeeds and the app opens
-- ☐ The log shows bytes received for the visitor, player and playlist requests
-- ☐ "YouTube offers" lists variants, and "Playable here" keeps some of them
-- ☐ (Tap "Log" for these) "Ready to play", then picture **and** sound
-- ☐ Plays past 3 minutes without a stream error
-- ☐ Seeking forwards and back works
-- ☐ At 720 the picture size becomes 1280 pixels wide
-- ☐ At 1080 the picture size becomes 1920 pixels wide
-- ☐ At 1080, dropped frames stay near 0 (note the number)
-- ☐ A link pasted into the search bar plays
+- ☐ Search for something and tap a video: picture **and** sound
+- ☐ It plays past 3 minutes
+
+If this fails, turn on "Show the log" in Setup, open the video again and read what it says. The rest can wait.
+
+- ☐ The log lists what YouTube offers, and "Playable here" names some qualities
 - ☐ `idevicesyslog --syslog-relay -m 'OT '` shows the log on the PC
-- ☐ Rotating keeps playing and the layout fits
+- ☐ At 720 the picture size becomes 1280 pixels wide, at 1080 it becomes 1920 (Sintel: `youtu.be/eRsGyueVLvQ`)
+- ☐ At 1080, dropped frames stay near 0 (note the number)
 
-## M2: Search and watch
+## Look
 
+- ☐ Pixels are square and sharp everywhere, the same size, also in the letters
+- ☐ Titles use the pixel font; Japanese and Cyrillic titles are readable; no letters are cut off at the bottom
+- ☐ The small grey text is readable at arm's length
+- ☐ Keys go down when pressed
+- ☐ The status bar is readable in all three themes
 - ☐ The icon looks right on the home screen
-- ☐ The first screen has the search bar in the navigation bar, wide enough to use
-- ☐ A search shows "Loading…", then a grid with pictures, lengths, titles and details
-- ☐ Three columns in portrait, four in landscape; rotating rearranges them
-- ☐ Scrolling is smooth and brings more videos
-- ☐ A nonsense search says "No videos found"; without Wi-Fi there is a clear message
-- ☐ Tapping a video plays it, with title and channel below in portrait
-- ☐ In landscape the video fills the space below the bar; the player's own full-screen button works both ways
-- ☐ "Back" stops the sound and returns to the same place in the list
-- ☐ "Log" shows and hides the log in portrait
-- ☐ Watching several videos in a row works, without the app slowing down
-- ☐ Four tabs: Search, Subscriptions, Library, Settings; their titles are readable
 
-## M3: A good player
+## Home
 
-- ☐ Quality lists Auto and the video's qualities; choosing one goes on at the same place
-- ☐ Speed works, sounds natural, and stays after pausing
+- ☐ At first: "Watch something. I'll take notes."
+- ☐ After watching a video, For you fills with related ones
+- ☐ While loading, the rabbit raises both ears; without Wi-Fi they are down, and there is a reason
+- ☐ Two columns in portrait, three in landscape; scrolling is smooth; a search brings more while scrolling
+- ☐ Holding a video offers Keep and Follow channel; the bookmark key shows kept videos
+- ☐ A pasted YouTube link opens its video; so does `oldtube:` before a link in Safari
+
+## Watch
+
+- ☐ Play, pause, 10 seconds back and on work; tapping the picture pauses too
+- ☐ Dragging the rabbit along the seek bar works, and shows the time while dragging
+- ☐ The rabbit on the seek bar sleeps while paused
+- ☐ Quality, speed and subtitles (key "CC", only if there are some) open pop-ups and work
+- ☐ The next videos appear below; tapping one plays it
+- ☐ Keep and Follow change their words
+- ☐ "Back" stops the sound at once; opening the video again goes on where it was
+- ☐ Turning the iPad, or the last key, gives full screen; the dark bar hides after 4 seconds, and a tap brings it back
 - ☐ Locking the iPad or pressing Home: the sound goes on; coming back shows the picture again
-- ☐ The lock screen shows title, channel and picture; play, pause and both 15-second jumps work
-- ☐ Pulling out the headphones pauses
-- ☐ Leaving a video and opening it again goes on where it was; also after closing the app
-- ☐ Opening a video without Wi-Fi gives a message, and does not lose its position
-- ☐ Turning Wi-Fi off for a minute while playing: it recovers, or gives a message
+- ☐ The lock screen shows title, channel and picture, and its controls work; pulling out the headphones pauses
+- ☐ A video that cannot play shows the rabbit with its ears down and a reason; the play key tries again
 - ☐ A dubbed video plays its original sound
 
-## M4: Browse
+## Setup and sign-in
 
-- ☐ Below a video: related videos; tapping one plays it in the same screen
-- ☐ The channel's name opens the channel, with Videos and Playlists
-- ☐ Going from a video to its channel stops the sound; "Back" resumes the video
-- ☐ A playlist plays its videos in order
-- ☐ In Safari, `oldtube:` before a YouTube link opens it in the app
-
-## M5: Library
-
-- ☐ History shows watched videos, the latest first; holding one removes it
-- ☐ Holding a video offers Watch later and its channel; it appears under Library
-- ☐ Subscribing works from a video and from a channel
-- ☐ Subscriptions shows new videos of all channels by date; "Channels" lists them
-- ☐ Everything is still there after closing the app
-
-## M6: Comfort
-
-- ☐ Subtitles appear in time, and also in the player's full screen
-- ☐ Dark theme changes every screen; text stays readable
+- ☐ Each theme changes everything at once, and is still there after closing the app
 - ☐ With "Skip sponsors" on, a video with a sponsor jumps over it (the log says so)
-- ☐ Clear history asks first, then clears
+- ☐ "Clear history" asks once more
+- ☐ Without a key, Sign in says so
+- ☐ With a key: the code appears, works at google.com/device, and the channels arrive; new videos of theirs are in For you
+
+## At the end
+
+- ☐ An hour of use, both orientations, without a crash or getting slower

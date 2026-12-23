@@ -1,15 +1,17 @@
 # OldTube
 
-A YouTube player for 32-bit iPads on iOS 9, such as the iPad 3. It needs a jailbreak. No Google account.
+A YouTube player for 32-bit iPads on iOS 9, such as the iPad 3, in its own pixel-art look. It needs a jailbreak.
 
-- Search, channels, playlists and related videos
-- Up to 1080p at 30 fps or 720p at 60 fps, with a choice of quality and speed
-- Plays on in the background, with controls on the lock screen
-- Goes on where you stopped, in each video
-- History, watch later and subscriptions, stored only on the iPad
-- Subtitles, a dark theme and, if you want, skipping of sponsors
+![Mock-up](docs/mockups/blue.png)
 
-**Status:** version 0.4 has not been tried on an iPad yet. See [docs/handoff.md](docs/handoff.md).
+- "For you": recommendations made on the iPad from what you watch and follow
+- Up to 1080p at 30 fps or 720p at 60 fps, with a choice of quality, speed and subtitles
+- Plays on in the background, and goes on where you stopped
+- Three themes: Sky, Denim and Purple
+- If you want: your YouTube subscriptions through Google sign-in, and skipping of sponsors
+
+**Status:** version 0.5 has not been tried on an iPad yet; the picture is a mock-up. See
+[docs/handoff.md](docs/handoff.md).
 
 It uses YouTube's private API without permission, which is against YouTube's terms of service, and it can stop working
 at any time.
@@ -19,7 +21,7 @@ at any time.
 Needs AppSync Unified on the iPad and libimobiledevice on the PC. Connect the iPad over USB:
 
 ```bash
-ideviceinstaller install packages/io.github.hery21.oldtube_0.4.0.ipa
+ideviceinstaller install packages/io.github.hery21.oldtube_0.5.0.ipa
 ```
 
 ## Use
@@ -27,11 +29,31 @@ ideviceinstaller install packages/io.github.hery21.oldtube_0.4.0.ipa
 - Paste a YouTube link into the search bar to open it.
 - In Safari, write `oldtube:` before a YouTube link to open it in the app.
 - Hold a video for more choices.
-- If something fails, tap "Log" under a video in portrait, or read the log on the PC:
+- If something fails, turn on "Show the log" in Setup, or read the log on the PC:
 
 ```bash
 idevicesyslog --syslog-relay -m 'OT '
 ```
+
+## Sign in with Google
+
+Optional. It brings the channels you are subscribed to, once, and then signs out again: the app keeps no key to your
+account. It needs your own key from Google, which is free:
+
+1. In the [Google Cloud console](https://console.cloud.google.com), create a project and enable **YouTube Data API v3**.
+2. Set up the consent screen for external users, and add your own Google account as a test user.
+3. Under Credentials, create an OAuth client ID of the type **TVs and Limited Input devices**, and download its JSON file.
+4. Name it `google.json` and copy it to the iPad. Do not share it or commit it.
+
+```bash
+afcclient mkdir /OldTube
+```
+
+```bash
+afcclient put google.json /OldTube/google.json
+```
+
+Then choose Setup, Sign in with Google.
 
 ## If YouTube stops accepting the app
 
@@ -78,6 +100,7 @@ make -C Tests
 
 - `Sources/Core`: logic in plain Foundation, tested on Linux with GNUstep.
 - `Sources/App`: UIKit and AVFoundation. Tested on the device only.
-- `Resources`, `control`: app and package metadata.
+- `Resources`, `control`: app and package metadata, icons, and the font
+  [Galmuri](https://github.com/quiple/galmuri) (SIL Open Font License 1.1).
 - `docs`: [plan](docs/plan.md), [handoff](docs/handoff.md), [iPad checklist](docs/device-checklist.md) and
   [research](docs/ipa-analysis.md).

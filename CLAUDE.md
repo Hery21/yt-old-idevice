@@ -1,7 +1,7 @@
 # OldTube
 
-A personal YouTube player for the user's own **iPad 3** (A5X, 32-bit armv7, 1 GB RAM, iOS 9.3.6, jailbroken).
-Objective-C and UIKit, built on Linux with Theos, installed over USB. No store, no Google account.
+A personal YouTube player in its own pixel-art look, for the user's own **iPad 3** (A5X, 32-bit armv7, 1 GB RAM, iOS 9.3.6, jailbroken).
+Objective-C and UIKit, built on Linux with Theos, installed over USB. No store.
 
 ## Start here
 

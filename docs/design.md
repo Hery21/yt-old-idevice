@@ -1,7 +1,6 @@
 # Design
 
-**Status: white and blue mock-ups shown on 2026-12-23, "that looks good". Then the mascot became a
-rabbit, at the user's wish. That and the start of building await a yes. Do not build before they do.**
+**Status: approved on 2026-12-23 ("Build it") and built in 0.5.0. Not yet seen on the iPad.**
 
 The user wants no stock iOS look anywhere: every bar, button, menu, list, pop-up and player control is ours, in their
 style, "Soft Pixel Nostalgia": 16/32-bit pixel art (40%), dreamy Y2K (30%), deadpan personality (20%), modern refinement
@@ -46,23 +45,20 @@ The same screens in purple: [purple.png](mockups/purple.png). Purple stays as a 
 
 Channels, playlists, watch later and subtitles already work in the code. Where they go in the smaller app is open.
 
-### Open: what signing in can do
+### Signing in
 
-YouTube's official API has no recommendations. So there are two separate parts:
-
-1. **Recommendations without an account:** the app builds "For you" from the history, with videos related to what was
-   watched, and new ones from subscribed channels. Everything stays on the iPad.
-2. **Official sign-in** (Google's device code, with an OAuth client that the user registers): brings the user's
-   subscriptions, playlists and liked videos. Not YouTube's own recommendations.
+YouTube's official API has no recommendations. So "For you" is made on the iPad, from videos related to the last ones
+watched and new ones of followed channels. Signing in with Google brings the user's subscriptions once, then signs out
+again: the app keeps no key to the account. New subscriptions need another sign-in.
 
 Copying browser cookies or borrowing another app's OAuth client could show YouTube's own list, but the first hands over
-the whole Google account and the second breaks our clean-room rule. Not proposed.
+the whole Google account and the second breaks our clean-room rule. Not done.
 
-## Rules for any concept
+## Rules
 
 - **Grid:** one art pixel is 2 x 2 points, which is 4 x 4 on the iPad 3's screen. The screen is 384 x 512 art pixels.
   Everything sits on that grid. Sprites are small PNGs enlarged with nearest neighbour.
-- **Colours,** as background, bars, keys, text, quiet text, accent. All text passes a contrast of 4.5.
+- **Colours,** in `YTTheme.m`, as background, bars, keys, text, quiet text, accent. All text passes a contrast of 4.5.
   - **Sky,** the default: `#FFFFFF`, `#E3F1FC`, `#C5E1F7`, `#12264D`, `#4F6F9C`, `#2B66D9`.
   - **Denim:** `#172A4A`, `#20385F`, `#2F4F80`, `#F2F8FF`, `#9DBBE0`, `#8CC6F1`.
   - **Purple:** `#1E1733`, `#2A2047`, `#3B2D63`, `#F1E9DA`, `#A396C9`, `#B79DF2`.
@@ -74,21 +70,16 @@ the whole Google account and the second breaks our clean-room rule. Not proposed
 - **Motion:** in steps, 4 to 6 frames, never eased. Nothing moves while a video plays.
 - **Humour:** one dry line where a screen would be empty or an error would show. The real reason always follows it.
 
-## Parts to make
+## Where it is in the code
 
-Top bar, tab bar, button, icon button, search field, two-way switch (for Videos/Playlists), menu, dialog, toggle, list
-row, video card, player controls with a seek bar, loading picture, message screen. About fourteen; every screen is built
-from them.
+- `YTTheme`, `YTArt` (core): colours and all drawing, into plain memory. That way the real drawing can be looked at on
+  Linux: draw into a `YTCanvas` in a small program and save its pixels.
+- `YTPixelView` shows such art, one canvas pixel to 2 x 2 points. `YTArtRect` places things in art pixels.
+- `YTKey` (button), `YTLabel`, `YTSeekBar`, `YTDialog` (pop-ups and menus), `YTVideoGrid`, `YTPictureView`,
+  `YTPlayerControls`.
 
 **iOS keeps:** the keyboard, status bar, lock-screen controls and volume display, which apps cannot replace. Invisible
-machinery stays too: scrolling, text entry, video decoding.
-
-## Order of work, after the choice
-
-1. Two still mock-ups, Search and Watch, for the user to correct.
-2. The parts, on one test screen in the app.
-3. Screens one by one: Search, Watch with our own player controls, the lists, Settings.
-4. Icon, character and empty screens. Night theme.
+machinery stays too: scrolling, text entry, video decoding. The log is plain text on purpose.
 
 ## Risks
 

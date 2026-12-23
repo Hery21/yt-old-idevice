@@ -95,12 +95,20 @@ We will not try to forge PoTokens or run YouTube's anti-bot code.
 - [x] Dark theme
 - [ ] **(iPad)** Checklist
 
-## M6b: Our own look
+## M6b: Our own look, and a smaller app
 
-No stock iOS components, see [design.md](design.md). Its order of work becomes tasks here once a concept is chosen.
+The user wants no stock iOS components, and only: recommended videos, a screen to watch, our own player, sign-in and
+themes. See [design.md](design.md). This replaced the tabs and screens of M2, M4 and M5.
 
-- [ ] The user chooses a concept
-- [ ] Mock-ups of Search and Watch, approved by the user
+- [x] The user chooses a design
+- [x] Core: themes and all pixel art; recommendations; Google's sign-in and subscriptions
+- [x] App: our own keys, labels, seek bar, pop-ups and grid
+- [x] App: home with For you, search and kept videos; watch screen and player; Setup; sign-in
+- [x] App icon
+- [ ] The user registers a key with Google (README)
+- [ ] **(iPad)** Checklist
+
+Out of sight, but still in the core: channel pages, playlists. Bring them back only if the user misses them.
 
 ## M7: Acceptance
 
@@ -110,7 +118,7 @@ No stock iOS components, see [design.md](design.md). Its order of work becomes t
 
 ## Not planned
 
-Google sign-in, comments, uploads, casting, Shorts feed, downloads. Ask before adding any of them.
+Comments, uploads, casting, Shorts feed, downloads. Ask before adding any of them.
 
 ## Core rules
 
