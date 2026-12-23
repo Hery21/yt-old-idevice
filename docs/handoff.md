@@ -7,16 +7,20 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 **Videos play on the iPad, in YouTube's own embedded player** (seen by the user with 0.5.1). Our own way of getting streams
 was refused for every video by YouTube's bot check, and is gone. No PC and no disguise is needed.
 
-**0.6.0 is built, and not yet seen on the iPad.** It drives the embedded player with our own controls through YouTube's
-IFrame API, and has a much lower bar on Home and none on the watch screen, because the user found the old one too tall.
+**0.7.0 is built, and not yet seen on the iPad.** Since 0.6.0 our own controls drive the embedded player through YouTube's
+IFrame API, and the bars are low. 0.7.0 answers the user's notes, probably made with 0.5.1: landscape first shows the
+details beside the picture; one key expands and shrinks; a small player goes on in a corner; searches are a list; For
+you has 4 columns in landscape and 3 in portrait, with smaller titles on up to 3 lines; the quality is shown.
 
-**Next:** walk [device-checklist.md](device-checklist.md) with 0.6.0. First of all: do our controls work?
+**Next:** walk [device-checklist.md](device-checklist.md) with 0.7.0. First of all: do our controls work?
 
 ### Written without seeing it work
 
 | What | Why it is uncertain |
 |---|---|
 | Our controls | YouTube's API script may be too new for iOS 9. If it does not answer in 20 seconds, the player gets its own controls back, and the log says so |
+| Turning the screen with the expand key in portrait | It sets `UIDevice`'s orientation, which is not public. It may fail with the rotation lock on; the picture is then large in portrait |
+| The small player | Its view is resized and never moved to another parent, so that it should play on |
 | Related videos, and so For you | Their format comes from yt-dlp's source, not from a real reply. If they stay empty, save a reply on the home PC, compare it with `YTVideoPage.m`, add a test |
 | Memory | The web view is a second process on a 1 GB iPad. The log says if it crashed |
 | Google sign-in | Written from Google's documentation. The user has no key yet |
@@ -25,8 +29,8 @@ IFrame API, and has a much lower bar on Home and none on the watch screen, becau
 
 ### Limits of the embedded player
 
-YouTube's rules and API set these, so do not work around them: nothing may cover the player, YouTube chooses the
-quality, there may be ads, it stops in the background, and some owners allow their videos only on YouTube itself (hold
+YouTube's rules and API set these, so do not work around them: nothing may cover the player (so speed has no menu), it must be
+at least 200 points high, YouTube chooses the quality, there may be ads, it stops in the background, and some owners allow their videos only on YouTube itself (hold
 the video, "Open in Safari").
 
 ## How the app works
@@ -43,8 +47,9 @@ Core (`Sources/Core`, plain functions and small classes, all tested):
 
 App (`Sources/App`):
 
+- `YTRootViewController`: Home and sign-in below, the watch screen above them, and its small form in a corner.
 - `YTHomeViewController`: For you, search and kept videos, in one place. `YTForYou` puts the recommendations together.
-- `YTWatchViewController`: picture, details, next videos, full screen. Leaving it stops the video.
+- `YTWatchViewController`: picture, details, next videos, in three layouts: details, expanded, mini.
 - `YTPlayback` plays one video in a `WKWebView`: position, speed, subtitles, sponsors, history, log. **It is the only class
   that knows how a video is played.**
 - `YTPictureView` holds the player, `YTPlayerControls` is the bar below it.
@@ -82,6 +87,7 @@ App (`Sources/App`):
 | 12-23 | `.ipa` with Theos, not a `.deb` | The install route proven in the user's other two apps |
 | 12-23 | RSS for the subscription feed | Public, dated, and needs no client |
 | 12-23 | YouTube's embedded player instead of our own streams | The only source that works, and the one YouTube permits. It replaces the first two decisions here |
+| 12-23 | A small player inside the app, no iOS picture in picture | iOS 9 has it only from the iPad Air and mini 2 on, not on the iPad 3 |
 | 12-23 | No PoToken or anti-bot workarounds; route B instead | See the gate in the plan |
 
 ## Lessons
@@ -110,4 +116,5 @@ App (`Sources/App`):
   develop before testing; built M2 (0.3.0): search, thumbnails, watch screen, icon. Then, asked to go on as far as possible,
   M3 to M6 (0.4.0). After several rounds of design, a smaller app in white and blue pixel art with a rabbit (0.5.0).
 - **2026-12-23** (cloud, the user tested on the iPad): 0.5.0 opens; every video is refused by YouTube's bot check. 0.5.1 fell
-  back to YouTube's embedded player, which plays. 0.6.0 is built on it, with our controls and lower bars.
+  back to YouTube's embedded player, which plays. 0.6.0 is built on it, with our controls and lower bars. 0.7.0 answers
+  the user's first notes on using it.

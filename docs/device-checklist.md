@@ -9,7 +9,7 @@ Before starting: Carbon active since the last reboot, Wi-Fi on.
 
 - ✓ The app installs and opens (0.5.0)
 - ✓ A video plays in YouTube's own player (0.5.1)
-- ☐ 0.6.0: a video plays with **our** controls below it, and YouTube's are gone
+- ☐ 0.7.0: a video plays with **our** controls below it, and YouTube's are gone
 - ☐ Play, pause, 10 seconds back and on, and dragging the rabbit work
 - ☐ It plays past 3 minutes
 
@@ -31,19 +31,22 @@ If YouTube's controls come back after 20 seconds, turn on "Show the log" in Setu
 - ☐ At first: "Watch something. I'll take notes."
 - ☐ After watching a video, For you fills with related ones
 - ☐ While loading, the rabbit raises both ears; without Wi-Fi they are down, and there is a reason
-- ☐ Two columns in portrait, three in landscape; scrolling is smooth; a search brings more while scrolling
+- ☐ Three columns in portrait, four in landscape; titles are readable and mostly complete; searches are a list; scrolling is smooth; a search brings more while scrolling
 - ☐ Holding a video offers Keep, Follow channel and Open in Safari; the bookmark key shows kept videos
 - ☐ A pasted YouTube link opens its video; so does `oldtube:` before a link in Safari
 
 ## Watch
 
 - ☐ The rabbit on the seek bar sleeps while paused; the time is shown while dragging
-- ☐ Speed opens a pop-up and works
+- ☐ Tapping the speed goes through 1, 1.25, 1.5, 2 and 0.75
+- ☐ Under the time stands "Auto" with the present quality
 - ☐ "CC" loads the video again in the same place, with subtitles if it has any
 - ☐ The next videos appear below; tapping one plays it
 - ☐ Keep and Follow change their words
 - ☐ The back key, left of the title, stops the sound at once; opening the video again goes on where it was
-- ☐ Turning the iPad shows a large picture with the dark bar below it; turning back shows the details
+- ☐ Landscape shows the next videos beside the picture; the expand key makes the picture large, and is then a shrink key
+- ☐ In portrait the expand key turns the screen, and the shrink key turns it back
+- ☐ The small player goes on playing without a break; it can be dragged to each corner, opened, paused and closed
 - ☐ An ad can be skipped
 - ☐ Without Wi-Fi, or with a video that may not be embedded: the rabbit with its ears down and a reason
 

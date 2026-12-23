@@ -36,11 +36,13 @@ The same screens in purple: [purple.png](mockups/purple.png). Purple stays as a 
 
   ![Poses](mockups/bunny.png)
 
-- **Home, "For you":** a low bar with the rabbit looking over its edge, then two columns of videos. Two keys: search and setup.
+- **Home, "For you":** a low bar with the rabbit looking over its edge, then three or four columns of videos. Two keys: search and setup.
 - **Watch:** no bar at the top. The player with its controls below the picture, back key and title, Keep, and the next videos.
 - **Player:** a chunky seek bar whose knob is the rabbit (eyes closed when paused), pause, 10 seconds back and on,
-  subtitles, speed. Landscape has only the picture and, below it, the bar in Denim colours: YouTube does not allow
+  subtitles, speed, expand. Expanded, there is only the picture and, below it, the bar in Denim colours: YouTube does not allow
   anything over its player.
+- **Small player:** in a corner over Home, with play, open and close. Titles in lists are set at three quarters of the
+  size, so that they fit.
 - **Setup,** a pop-up: theme (Sky, Denim, Purple), account, clear history.
 - **Sign in:** a code to type at google.com/device.
 

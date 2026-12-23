@@ -105,6 +105,7 @@ Out of sight, but still in the core: channel pages, playlists. Bring them back o
 - [x] Core: the player's page, with our controls or its own; our own stream code removed
 - [x] App: our seek bar and keys drive it; landscape has the picture with our bar below it, never over it
 - [x] App: a low bar on Home, none on the watch screen
+- [x] App: expand and shrink, a small player in a corner, searches as a list, more columns, the present quality
 - [x] App: "Open in Safari" for videos that may not be embedded
 - [ ] **(iPad)** Checklist
 

@@ -6,6 +6,7 @@ A YouTube player for 32-bit iPads on iOS 9, such as the iPad 3, in its own pixel
 
 - "For you": recommendations made on the iPad from what you watch and follow
 - Plays in YouTube's own embedded player, driven by our controls: seek bar, 10 seconds back and on, speed, subtitles
+- A small player in the corner while you look for something else
 - Goes on where you stopped
 - Three themes: Sky, Denim and Purple
 - If you want: your YouTube subscriptions through Google sign-in, and skipping of sponsors
@@ -22,7 +23,7 @@ show ads, and stops when the app is left.
 Needs AppSync Unified on the iPad and libimobiledevice on the PC. Connect the iPad over USB:
 
 ```bash
-ideviceinstaller install packages/io.github.hery21.oldtube_0.6.0.ipa
+ideviceinstaller install packages/io.github.hery21.oldtube_0.7.0.ipa
 ```
 
 ## Use
