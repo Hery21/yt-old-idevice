@@ -58,14 +58,14 @@ We will not try to forge PoTokens or run YouTube's anti-bot code.
 
 **Done when:** it replaces Safari for watching.
 
-- [ ] Core: choose the original audio track when a video has dubs
-- [ ] Core: list the qualities on offer; app: quality menu with Auto
-- [ ] App: background audio, lock-screen controls, handling of calls and headphones
-- [ ] Core: remember the position in each video; app: resume there
-- [ ] App: playback speed
-- [ ] App: get a fresh playlist when the old one expires or is refused, at most twice, and carry on in place
-- [ ] Core: client names, versions and order from a JSON file, with a built-in default, so a YouTube change can be
-  fixed without a rebuild
+- [x] Core: choose the original audio track when a video has dubs
+- [x] Core: list the qualities on offer; app: quality menu with Auto
+- [x] App: background audio, lock-screen controls, handling of calls and headphones
+- [x] Core: remember the position in each video; app: resume there
+- [x] App: playback speed
+- [x] App: get a fresh playlist when the old one expires or is refused, at most twice, and carry on in place
+- [x] Core: client names and versions from a JSON file, with a built-in default, so a YouTube change can be fixed
+  without a rebuild
 - [ ] Core: a second client for "made for kids" videos, if the gate shows it is needed
 - [ ] **(iPad)** Checklist
 
@@ -73,28 +73,27 @@ We will not try to forge PoTokens or run YouTube's anti-bot code.
 
 **Done when:** the user can move from video to channel to playlist and back.
 
-- [ ] Core and app: channel page (videos, playlists)
-- [ ] Core and app: playlist page, play through in order
-- [ ] Core and app: related videos under the player
-- [ ] App: open `youtube.com` links through the `oldtube:` URL scheme
+- [x] Core and app: channel page (videos, playlists)
+- [x] Core and app: playlist page, play through in order
+- [x] Core and app: related videos under the player
+- [x] App: open `youtube.com` links through the `oldtube:` URL scheme
 - [ ] **(iPad)** Checklist
 
 ## M5: Library, stored on the iPad
 
 **Done when:** the user can follow channels without a Google account.
 
-- [ ] Core: one JSON store for history, subscriptions and watch later: atomic writes, damaged file set aside
-- [ ] App: history and watch later, with delete
-- [ ] App: subscribe, and a feed of new videos from subscribed channels
+- [x] Core: one JSON store for history, subscriptions and watch later: atomic writes, damaged file set aside
+- [x] App: history and watch later, with delete
+- [x] App: subscribe, and a feed of new videos from subscribed channels, from YouTube's public RSS feeds
 - [ ] **(iPad)** Checklist
 
 ## M6: Comfort
 
-Pick with the user; each stands alone.
-
-- [ ] SponsorBlock, asked with only the first 4 characters of the video ID's hash
-- [ ] Subtitles
-- [ ] Dark theme
+- [x] SponsorBlock, asked with only the first 4 characters of the video ID's hash. Off until the user turns it on
+- [x] Subtitles
+- [x] Dark theme
+- [ ] **(iPad)** Checklist
 
 ## M7: Acceptance
 

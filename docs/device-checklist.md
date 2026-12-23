@@ -33,3 +33,39 @@ Before starting: Carbon active since the last reboot, Wi-Fi on.
 - ☐ "Back" stops the sound and returns to the same place in the list
 - ☐ "Log" shows and hides the log in portrait
 - ☐ Watching several videos in a row works, without the app slowing down
+- ☐ Four tabs: Search, Subscriptions, Library, Settings; their titles are readable
+
+## M3: A good player
+
+- ☐ Quality lists Auto and the video's qualities; choosing one goes on at the same place
+- ☐ Speed works, sounds natural, and stays after pausing
+- ☐ Locking the iPad or pressing Home: the sound goes on; coming back shows the picture again
+- ☐ The lock screen shows title, channel and picture; play, pause and both 15-second jumps work
+- ☐ Pulling out the headphones pauses
+- ☐ Leaving a video and opening it again goes on where it was; also after closing the app
+- ☐ Opening a video without Wi-Fi gives a message, and does not lose its position
+- ☐ Turning Wi-Fi off for a minute while playing: it recovers, or gives a message
+- ☐ A dubbed video plays its original sound
+
+## M4: Browse
+
+- ☐ Below a video: related videos; tapping one plays it in the same screen
+- ☐ The channel's name opens the channel, with Videos and Playlists
+- ☐ Going from a video to its channel stops the sound; "Back" resumes the video
+- ☐ A playlist plays its videos in order
+- ☐ In Safari, `oldtube:` before a YouTube link opens it in the app
+
+## M5: Library
+
+- ☐ History shows watched videos, the latest first; holding one removes it
+- ☐ Holding a video offers Watch later and its channel; it appears under Library
+- ☐ Subscribing works from a video and from a channel
+- ☐ Subscriptions shows new videos of all channels by date; "Channels" lists them
+- ☐ Everything is still there after closing the app
+
+## M6: Comfort
+
+- ☐ Subtitles appear in time, and also in the player's full screen
+- ☐ Dark theme changes every screen; text stays readable
+- ☐ With "Skip sponsors" on, a video with a sponsor jumps over it (the log says so)
+- ☐ Clear history asks first, then clears

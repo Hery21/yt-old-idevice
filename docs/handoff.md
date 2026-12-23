@@ -4,11 +4,29 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 ## Now (2026-12-23)
 
-**Version 0.3.0. M1 and M2 are written; nothing has run on the iPad yet.** The core is tested on Linux. The screens are
-only known to compile, so expect layout fixes on the first run.
+**Version 0.4.0. Everything up to M6 is written; nothing has run on the iPad yet.** The core is tested on Linux. The
+screens compile and pass Clang's analyzer, but nobody has seen them, so expect fixes on the first run.
 
-**Next step:** M3, then M4 and so on. The user chose on 2026-12-23 to develop before testing. As soon
-as the iPad is at hand, do the M1 iPad tasks first: checklist, ten videos, then the gate.
+**Next step: the iPad.** There is no more code to write without it, except on the user's wish. In this order:
+
+1. Install, and walk the M1 part of [device-checklist.md](device-checklist.md). If nothing plays, stop there and read
+   the log: the rest can wait.
+2. The ten-video test below, then the gate in the plan.
+3. The other parts of the checklist. Fix what fails, a test first where the core is at fault.
+
+### Written without seeing it work
+
+Look here first when something fails.
+
+| What | Why it is uncertain |
+|---|---|
+| Playing through the filtered playlist | Never tried on iOS 9 |
+| Channel, playlist and related lists | Their formats come from yt-dlp's source, not from a real reply. An empty list means the format differs: save a reply on the home PC, compare it with `YTVideoPage.m`, add a test |
+| Channel tab codes (`params`) | Known from other projects, not tried |
+| Original sound of dubbed videos | The playlist's track names are as ytm-rs describes them |
+| Subtitles | YouTube may answer with an empty file without a PoToken. The log then says "0 lines" |
+| SponsorBlock | Its certificate may be too new for iOS 9. The log shows the error |
+| `clients.json` in `/var/mobile/Media/OldTube` | reader-ipad3 can read that folder in the same way |
 
 ### Ten-video test
 
@@ -29,15 +47,25 @@ Play each for at least 3 minutes. Choose real videos when testing and fill this 
 
 ## How the app works
 
-`YTSearchViewController` is the first screen. It sends `YTSearchRequest`, and `YTVideoPageFromReply` finds the videos in
-the reply; scrolling asks for the next page. A pasted link opens its video directly.
+Core (`Sources/Core`, plain functions and small classes, all tested):
 
-`YTWatchViewController` asks `YTStreamLoader` for a video. The loader:
+- `YTInnerTube`: requests, and the two clients the app poses as. `YTPlayerInfo`: the player's reply.
+- `YTMasterPlaylist`: which variants the iPad can play, qualities, sound track.
+- `YTVideoPage`: finds videos and playlists anywhere in a list reply. `YTFeed`: RSS feeds of channels.
+- `YTLibrary`: history with positions, watch later, subscriptions, in one JSON file.
+- `YTCues`, `YTSponsorBlock`, `YTVideoID`, `YTJSON`.
 
-1. gets an anonymous visitor ID, then asks InnerTube's `player` as the `VISIONOS` client (`YTInnerTube`);
-2. downloads the HLS master playlist from the reply and removes what the iPad cannot play (`YTMasterPlaylist`);
-3. gives `AVPlayer` a `ytplaylist://` address and answers it with the filtered playlist. The video itself comes
-   straight from YouTube.
+App (`Sources/App`):
+
+- `YTStreamLoader` is the only class that knows where streams come from. It gets a visitor ID, asks for the player as
+  `VISIONOS`, downloads the HLS master playlist, and gives `AVPlayer` a `ytplaylist://` address that it answers with
+  the filtered playlist. The video itself comes straight from YouTube. **Route B would replace only this class.**
+- `YTPlayback` plays one video: position, speed, quality, new streams after a failure (at most twice), lock screen,
+  interruptions, subtitles, sponsors, log.
+- `YTWatchViewController` shows it. Leaving the screen stops the video; coming back resumes it from the history.
+- `YTVideoListViewController` is the grid behind every list. Search, channel, subscriptions and library are small
+  subclasses; playlists and related videos use it directly.
+- `YTSettings`: choices, colours and the shared library. Changing the theme makes all screens anew.
 
 ## What is known, and how
 
@@ -72,6 +100,7 @@ smooth.
 | 12-23 | `VISIONOS` client | Needs no JavaScript or PoToken; YTNine, ytm-rs and yt-dlp all rely on it |
 | 12-23 | Objective-C, no dependencies | Swift for armv7 on iOS 9 was ruled out in reader-ipad3; no library is needed so far |
 | 12-23 | `.ipa` with Theos, not a `.deb` | The install route proven in the user's other two apps |
+| 12-23 | RSS for the subscription feed | Public, dated, and needs no client |
 | 12-23 | No PoToken or anti-bot workarounds; route B instead | See the gate in the plan |
 
 **Open:** posing as another app with a visitor ID is what lets the player request through. On 2026-12-21 a safety check
@@ -80,6 +109,8 @@ continue planning. If a tool call is blocked for this reason, do not work around
 
 ## Lessons
 
+- Found by reading the code again before the first run: recording a position for a video that never played wiped the
+  saved one; one failure is reported twice (item status and notification); two watch screens on one stack both play.
 - Search uses the mobile site's client (`MWEB`), whose lists are made of `videoWithContextRenderer`. The desktop client
   (`WEB`) was refused from the cloud as automated traffic, so avoid live requests there. The parser was checked once
   against a real reply; the client version in the code is newer than the one used for that.
@@ -94,4 +125,5 @@ continue planning. If a tool call is blocked for this reason, do not work around
 
 - **2026-12-23** (cloud): analysed the IPAs and ytm-rs, built 0.1.0 test-first, moved to Theos, wrote this plan, then 0.2.0
   with a link field and a log readable over USB. The user chose to
-  develop before testing; built M2 (0.3.0): search, thumbnails, watch screen, icon.
+  develop before testing; built M2 (0.3.0): search, thumbnails, watch screen, icon. Then, asked to go on as far as possible,
+  M3 to M6 (0.4.0).
