@@ -4,58 +4,40 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 ## Now (2026-12-23)
 
-**Version 0.5.0 runs on the iPad (2026-12-23), but no video plays.** YouTube refuses every one with "LOGIN_REQUIRED: Sign in to
-confirm you're not a bot". The same requests were accepted from the cloud earlier. The rest of the checklist has not been
-walked.
+**Videos play on the iPad, in YouTube's own embedded player** (seen by the user with 0.5.1). Our own way of getting streams
+was refused for every video by YouTube's bot check, and is gone. No PC and no disguise is needed.
 
-**The gate is decided against the present source:** we do not disguise requests until the check lets them through. Two
-tests by the user decide what replaces it, both with an ordinary video:
+**0.6.0 is built, and not yet seen on the iPad.** It drives the embedded player with our own controls through YouTube's
+IFrame API, and has a much lower bar on Home and none on the watch screen, because the user found the old one too tall.
 
-1. Version 0.5.1: when a video is refused, YouTube's own embedded player takes its place. Does it play on iOS 9? It is
-   the way YouTube permits. (Opening an `/embed/` address directly in Safari gives error 153 on any device, because
-   the player wants to know who embeds it. The app says so with its bundle ID, as YouTube asks.)
-2. On the Ubuntu PC: does `yt-dlp` get the video? Then route B is possible.
+**Next:** walk [device-checklist.md](device-checklist.md) with 0.6.0. First of all: do our controls work?
 
 ### Written without seeing it work
 
 | What | Why it is uncertain |
 |---|---|
-| Playing through the filtered playlist | Never tried on iOS 9 |
+| Our controls | YouTube's API script may be too new for iOS 9. If it does not answer in 20 seconds, the player gets its own controls back, and the log says so |
 | Related videos, and so For you | Their format comes from yt-dlp's source, not from a real reply. If they stay empty, save a reply on the home PC, compare it with `YTVideoPage.m`, add a test |
-| Our own layout and player | Sizes are worked out on paper. Seeking and full screen used to be iOS's work |
-| The pixel font | Whether it is sharp depends on where iOS puts the letters. If it is blurred, look at `YTLabel` |
-| Google sign-in | Written from Google's documentation. Nobody has a key yet |
-| Original sound of dubbed videos | The playlist's track names are as ytm-rs describes them |
-| Subtitles | YouTube may answer with an empty file without a PoToken. The log then says "0 lines" |
+| Memory | The web view is a second process on a 1 GB iPad. The log says if it crashed |
+| Google sign-in | Written from Google's documentation. The user has no key yet |
 | SponsorBlock | Its certificate may be too new for iOS 9. The log shows the error |
 | `/var/mobile/Media/OldTube` | reader-ipad3 can read that folder in the same way |
 
-### Ten-video test
+### Limits of the embedded player
 
-Play each for at least 3 minutes. Choose real videos when testing and fill this in.
-
-| Kind | Video ID | Result |
-|---|---|---|
-| Popular | | |
-| Popular, over 1 hour | | |
-| Small channel | | |
-| Small channel, older | | |
-| Music video | | |
-| Music, "Topic" channel | | |
-| 60 fps | | |
-| Made for kids | | |
-| With dubbed audio (is the language right?) | | |
-| Live now | | |
+YouTube's rules and API set these, so do not work around them: nothing may cover the player, YouTube chooses the
+quality, there may be ads, it stops in the background, and some owners allow their videos only on YouTube itself (hold
+the video, "Open in Safari").
 
 ## How the app works
 
 Core (`Sources/Core`, plain functions and small classes, all tested):
 
-- `YTInnerTube`: requests, and the two clients the app poses as. `YTPlayerInfo`: the player's reply.
-- `YTMasterPlaylist`: which variants the iPad can play, qualities, sound track.
+- `YTInnerTube`: requests for searches and related videos, as YouTube's mobile website.
+- `YTEmbed`: the page with YouTube's player, its messages to the app, and what its errors mean.
 - `YTVideoPage`: finds videos and playlists anywhere in a list reply. `YTFeed`: RSS feeds of channels.
 - `YTLibrary`: history with positions, watch later, subscriptions, in one JSON file.
-- `YTCues`, `YTSponsorBlock`, `YTVideoID`, `YTJSON`.
+- `YTSponsorBlock`, `YTVideoID`, `YTJSON`.
 
 - `YTTheme`, `YTArt`: colours and all pixel art. `YTRecommendations`, `YTGoogle`, `YTTimeText`.
 
@@ -63,24 +45,19 @@ App (`Sources/App`):
 
 - `YTHomeViewController`: For you, search and kept videos, in one place. `YTForYou` puts the recommendations together.
 - `YTWatchViewController`: picture, details, next videos, full screen. Leaving it stops the video.
-- `YTPlayback` plays one video: position, speed, quality, new streams after a failure (at most twice), lock screen,
-  interruptions, subtitles, sponsors, log. It knows nothing about the screen.
-- `YTStreamLoader` is the only class that knows where streams come from. It gets a visitor ID, asks for the player as
-  `VISIONOS`, downloads the HLS master playlist, and gives `AVPlayer` a `ytplaylist://` address that it answers with
-  the filtered playlist. The video itself comes straight from YouTube. **Route B would replace only this class.**
+- `YTPlayback` plays one video in a `WKWebView`: position, speed, subtitles, sponsors, history, log. **It is the only class
+  that knows how a video is played.**
+- `YTPictureView` holds the player, `YTPlayerControls` is the bar below it.
 - `YTSetupView`, `YTSignInViewController`. The parts they are made of are listed in [design.md](design.md).
 
 ## What is known, and how
 
 | Fact | Source |
 |---|---|
-| With a visitor ID, `VISIONOS` answers `OK` with an HLS address: 5 videos of 5 | Our own code, from the cloud, 2026-12-23. No stream was downloaded |
+| YouTube's embedded player works on iOS 9.3.6 | The user, with 0.5.1 |
+| `VISIONOS` with a visitor ID is refused from the iPad, though it was accepted from the cloud | The user, with 0.5.0 |
 | Client `IOS` gave HLS for 1 video of 6; direct files of the others stopped after about 1 MB | Test from the home network, 2026-12-21 (`yt-stream-app/ANALYSIS.md` on the user's Ubuntu PC) |
-| YouTube's HLS segments are MPEG-TS, which iOS 9 plays | That test, and ytm-rs's code |
-| The iPad has played high-resolution YouTube Music videos | The user |
-
-Not known: whether `AVPlayer` on iOS 9 accepts the filtered playlist, whether whole videos play, whether 1080p is
-smooth.
+| An `/embed/` address opened directly gives error 153 | The player wants to know who embeds it. The app gives its bundle ID, as YouTube asks |
 
 ## The user and the devices
 
@@ -104,11 +81,8 @@ smooth.
 | 12-23 | Objective-C, no dependencies | Swift for armv7 on iOS 9 was ruled out in reader-ipad3; no library is needed so far |
 | 12-23 | `.ipa` with Theos, not a `.deb` | The install route proven in the user's other two apps |
 | 12-23 | RSS for the subscription feed | Public, dated, and needs no client |
+| 12-23 | YouTube's embedded player instead of our own streams | The only source that works, and the one YouTube permits. It replaces the first two decisions here |
 | 12-23 | No PoToken or anti-bot workarounds; route B instead | See the gate in the plan |
-
-**Open:** posing as another app with a visitor ID is what lets the player request through. On 2026-12-21 a safety check
-stopped another session from trying that, as getting around YouTube's bot check. The user has been told and asked to
-continue planning. If a tool call is blocked for this reason, do not work around it: tell the user.
 
 ## Lessons
 
@@ -125,6 +99,8 @@ continue planning. If a tool call is blocked for this reason, do not work around
   Theos has it already.
 - A pending `performSelector:afterDelay:` keeps its target alive: stop things in `viewDidDisappear`, not in `dealloc`.
 - `NSURLSession` is in CFNetwork on iOS 9: link it.
+- The SDK's private frameworks have a WebKit without headers, which Theos finds first: see the Makefile. Check that a
+  package was really built before pushing.
 - YouTube's stream and playlist URLs contain the viewer's IP address. Never log them.
 
 ## Sessions
@@ -133,4 +109,5 @@ continue planning. If a tool call is blocked for this reason, do not work around
   with a link field and a log readable over USB. The user chose to
   develop before testing; built M2 (0.3.0): search, thumbnails, watch screen, icon. Then, asked to go on as far as possible,
   M3 to M6 (0.4.0). After several rounds of design, a smaller app in white and blue pixel art with a rabbit (0.5.0).
-- **2026-12-23** (cloud, the user tested on the iPad): 0.5.0 opens; every video is refused by YouTube's bot check.
+- **2026-12-23** (cloud, the user tested on the iPad): 0.5.0 opens; every video is refused by YouTube's bot check. 0.5.1 fell
+  back to YouTube's embedded player, which plays. 0.6.0 is built on it, with our controls and lower bars.

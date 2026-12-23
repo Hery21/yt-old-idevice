@@ -1,10 +1,9 @@
 # Plan
 
-The goal: search YouTube on the iPad 3 and watch in up to 1080p, as smoothly as the hardware allows.
+The goal: search YouTube on the iPad 3 and watch, as smoothly as the hardware allows.
 
 `[x]` done, `[ ]` to do. Tasks marked **(iPad)** need the device. Development goes on before the iPad tests, because
-only the source of the stream (`YTStreamLoader`) depends on them. Keep it that way: no other class may know where a
-stream comes from.
+only `YTPlayback` depends on how videos are played. Keep it that way.
 
 ## M0: Foundations (done)
 
@@ -24,22 +23,13 @@ stream comes from.
 - [x] App: prefix log lines with `OT`, one log call per line, so the log can be read over USB
 - [x] Core: `YTVideoIDFromText`, which finds the video ID in a pasted link or a bare ID
 - [x] App: a text field to play any video, so the gate can be tested without rebuilding
-- [ ] **(iPad)** Install, and walk the M1 part of the checklist
-- [ ] **(iPad)** Try 10 ordinary videos for at least 3 minutes each: popular, small channel, music, 60 fps, long,
-  "made for kids", dubbed, live. Record each result in the handoff
+- [x] **(iPad)** Install and try
 
-### Gate: decide with the user once the iPad can be tested
+**Result:** the app runs, but YouTube's bot check refused every video. YouTube's own embedded player inside the app does
+play, so it replaced our streams (M6c). We do not forge PoTokens, run YouTube's anti-bot code or adjust a disguise.
 
-| Result | Then |
-|---|---|
-| At least 8 of 10 play past 3 minutes | Keep the source |
-| AVPlayer rejects the playlist itself | Fix in M1: serve the media playlists through our loader too, as YouTube 10.20 can |
-| No playlist, or refused partway, for most videos | Switch the source to **route B**; the app itself stays |
-
-**Route B:** a small server on the user's Ubuntu PC runs yt-dlp and gives the iPad a playable address. It is easier to
-keep working, but the PC must be on. In the app only the source of the playlist changes.
-
-We will not try to forge PoTokens or run YouTube's anti-bot code.
+M2 to M6 were built before that. Gone with our streams: choice of quality, choice of subtitle language, sound in the
+background, lock-screen controls.
 
 ## M2: Search and watch
 
@@ -66,7 +56,6 @@ We will not try to forge PoTokens or run YouTube's anti-bot code.
 - [x] App: get a fresh playlist when the old one expires or is refused, at most twice, and carry on in place
 - [x] Core: client names and versions from a JSON file, with a built-in default, so a YouTube change can be fixed
   without a rebuild
-- [ ] Core: a second client for "made for kids" videos, if the gate shows it is needed
 - [ ] **(iPad)** Checklist
 
 ## M4: Browse
@@ -110,6 +99,15 @@ themes. See [design.md](design.md). This replaced the tabs and screens of M2, M4
 
 Out of sight, but still in the core: channel pages, playlists. Bring them back only if the user misses them.
 
+## M6c: On YouTube's embedded player
+
+- [x] **(iPad)** The embedded player plays
+- [x] Core: the player's page, with our controls or its own; our own stream code removed
+- [x] App: our seek bar and keys drive it; landscape has the picture with our bar below it, never over it
+- [x] App: a low bar on Home, none on the watch screen
+- [x] App: "Open in Safari" for videos that may not be embedded
+- [ ] **(iPad)** Checklist
+
 ## M7: Acceptance
 
 - [ ] **(iPad)** Whole checklist, both orientations
@@ -136,8 +134,7 @@ The Linux tests use GNUstep on gcc's old Objective-C runtime, while the app uses
 
 | Risk | Handling |
 |---|---|
-| YouTube changes or blocks the client we use | Client list in a JSON file (M3), then route B |
-| Unofficial use of YouTube's API, against its terms | The user knows and decides; personal use only, no Google account involved |
-| 1080p drops frames on the A5X | The log counts them; default to 720p if so |
-| Google's certificates stop working on iOS 9 | They chain to a root iOS 9 trusts until January 2028; route B avoids it |
+| YouTube stops accepting our searches | A new client in a JSON file (README) |
+| Unofficial use of YouTube's API, against its terms | The user knows and decides; personal use only |
+| Google's certificates stop working on iOS 9 | They chain to a root iOS 9 trusts until January 2028 |
 | 1 GB of RAM | Limited caches, decoding off the main thread, soak test in M7 |

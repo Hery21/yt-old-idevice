@@ -7,21 +7,18 @@ Before starting: Carbon active since the last reboot, Wi-Fi on.
 
 ## First of all
 
-- ✓ `ideviceinstaller install` succeeds and the app opens (2026-12-23, 0.5.0)
-- ✗ Search for something and tap a video: picture **and** sound (2026-12-23: every video is refused, "LOGIN_REQUIRED: Sign in to
-  confirm you're not a bot")
-- ☐ 0.5.1: when a video is refused, YouTube's own player appears in its place, and plays
+- ✓ The app installs and opens (0.5.0)
+- ✓ A video plays in YouTube's own player (0.5.1)
+- ☐ 0.6.0: a video plays with **our** controls below it, and YouTube's are gone
+- ☐ Play, pause, 10 seconds back and on, and dragging the rabbit work
 - ☐ It plays past 3 minutes
 
-If this fails, turn on "Show the log" in Setup, open the video again and read what it says. The rest can wait.
-
-- ☐ The log lists what YouTube offers, and "Playable here" names some qualities
-- ☐ `idevicesyslog --syslog-relay -m 'OT '` shows the log on the PC
-- ☐ At 720 the picture size becomes 1280 pixels wide, at 1080 it becomes 1920 (Sintel: `youtu.be/eRsGyueVLvQ`)
-- ☐ At 1080, dropped frames stay near 0 (note the number)
+If YouTube's controls come back after 20 seconds, turn on "Show the log" in Setup, open the video again and read it.
+`idevicesyslog --syslog-relay -m 'OT '` shows the same on the PC.
 
 ## Look
 
+- ☐ The bar on Home is low enough, and the rabbit looks over its edge
 - ☐ Pixels are square and sharp everywhere, the same size, also in the letters
 - ☐ Titles use the pixel font; Japanese and Cyrillic titles are readable; no letters are cut off at the bottom
 - ☐ The small grey text is readable at arm's length
@@ -35,23 +32,20 @@ If this fails, turn on "Show the log" in Setup, open the video again and read wh
 - ☐ After watching a video, For you fills with related ones
 - ☐ While loading, the rabbit raises both ears; without Wi-Fi they are down, and there is a reason
 - ☐ Two columns in portrait, three in landscape; scrolling is smooth; a search brings more while scrolling
-- ☐ Holding a video offers Keep and Follow channel; the bookmark key shows kept videos
+- ☐ Holding a video offers Keep, Follow channel and Open in Safari; the bookmark key shows kept videos
 - ☐ A pasted YouTube link opens its video; so does `oldtube:` before a link in Safari
 
 ## Watch
 
-- ☐ Play, pause, 10 seconds back and on work; tapping the picture pauses too
-- ☐ Dragging the rabbit along the seek bar works, and shows the time while dragging
-- ☐ The rabbit on the seek bar sleeps while paused
-- ☐ Quality, speed and subtitles (key "CC", only if there are some) open pop-ups and work
+- ☐ The rabbit on the seek bar sleeps while paused; the time is shown while dragging
+- ☐ Speed opens a pop-up and works
+- ☐ "CC" loads the video again in the same place, with subtitles if it has any
 - ☐ The next videos appear below; tapping one plays it
 - ☐ Keep and Follow change their words
-- ☐ "Back" stops the sound at once; opening the video again goes on where it was
-- ☐ Turning the iPad, or the last key, gives full screen; the dark bar hides after 4 seconds, and a tap brings it back
-- ☐ Locking the iPad or pressing Home: the sound goes on; coming back shows the picture again
-- ☐ The lock screen shows title, channel and picture, and its controls work; pulling out the headphones pauses
-- ☐ A video that cannot play shows the rabbit with its ears down and a reason; the play key tries again
-- ☐ A dubbed video plays its original sound
+- ☐ The back key, left of the title, stops the sound at once; opening the video again goes on where it was
+- ☐ Turning the iPad shows a large picture with the dark bar below it; turning back shows the details
+- ☐ An ad can be skipped
+- ☐ Without Wi-Fi, or with a video that may not be embedded: the rabbit with its ears down and a reason
 
 ## Setup and sign-in
 

@@ -1,6 +1,7 @@
 # Design
 
-**Status: approved on 2026-12-23 ("Build it") and built in 0.5.0. Not yet seen on the iPad.**
+**Status: approved on 2026-12-23 ("Build it") and built. The user has seen 0.5 on the iPad: the top bar was too tall, so
+0.6 has a low one.**
 
 The user wants no stock iOS look anywhere: every bar, button, menu, list, pop-up and player control is ours, in their
 style, "Soft Pixel Nostalgia": 16/32-bit pixel art (40%), dreamy Y2K (30%), deadpan personality (20%), modern refinement
@@ -35,11 +36,11 @@ The same screens in purple: [purple.png](mockups/purple.png). Purple stays as a 
 
   ![Poses](mockups/bunny.png)
 
-- **Home, "For you":** a rooftop strip with the rabbit on top, then two columns of videos. Two keys: search and setup.
-- **Watch:** the player with its controls below the picture, title, Keep, and the next videos.
-- **Player:** a chunky seek bar whose knob is the rabbit (eyes closed when paused), pause, 10 seconds back and on, quality,
-  speed, full screen. Full screen always uses the
-  Denim colours, and its controls hide by themselves.
+- **Home, "For you":** a low bar with the rabbit looking over its edge, then two columns of videos. Two keys: search and setup.
+- **Watch:** no bar at the top. The player with its controls below the picture, back key and title, Keep, and the next videos.
+- **Player:** a chunky seek bar whose knob is the rabbit (eyes closed when paused), pause, 10 seconds back and on,
+  subtitles, speed. Landscape has only the picture and, below it, the bar in Denim colours: YouTube does not allow
+  anything over its player.
 - **Setup,** a pop-up: theme (Sky, Denim, Purple), account, clear history.
 - **Sign in:** a code to type at google.com/device.
 
