@@ -1,6 +1,7 @@
 # Design
 
-**Status: white and blue mock-ups shown on 2026-12-23, at the user's wish. Not approved yet. Do not build before they do.**
+**Status: white and blue mock-ups shown on 2026-12-23, "that looks good". Then the mascot became a
+rabbit, at the user's wish. That and the start of building await a yes. Do not build before they do.**
 
 The user wants no stock iOS look anywhere: every bar, button, menu, list, pop-up and player control is ours, in their
 style, "Soft Pixel Nostalgia": 16/32-bit pixel art (40%), dreamy Y2K (30%), deadpan personality (20%), modern refinement
@@ -29,10 +30,17 @@ One screen of recommended videos, one screen to watch, our own player, sign-in, 
 
 The same screens in purple: [purple.png](mockups/purple.png). Purple stays as a theme.
 
-- **Home, "For you":** a rooftop strip with the water tank on top, then two columns of videos. Two keys: search and setup.
+- **Mascot:** a rabbit on the roof whose ears are the antenna ("rabbit ears"). To stay clear of the NewJeans bunny it is a
+  heavy square block with one ear bent at a right angle, square eyes and a flat mouth. Four poses: still here, looking for
+  it, paused, that did not work. The seek knob is its head.
+
+  ![Poses](mockups/bunny.png)
+
+- **Home, "For you":** a rooftop strip with the rabbit on top, then two columns of videos. Two keys: search and setup.
 - **Watch:** the player with its controls below the picture, title, Keep, and the next videos.
-- **Player:** a chunky seek bar whose knob has two eyes (closed when paused), pause, 10 seconds back and on, quality,
-  speed, full screen. In full screen the controls hide by themselves.
+- **Player:** a chunky seek bar whose knob is the rabbit (eyes closed when paused), pause, 10 seconds back and on, quality,
+  speed, full screen. Full screen always uses the
+  Denim colours, and its controls hide by themselves.
 - **Setup,** a pop-up: theme (Sky, Denim, Purple), account, clear history.
 - **Sign in:** a code to type at google.com/device.
 
