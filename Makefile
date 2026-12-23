@@ -2,6 +2,8 @@ TARGET := iphone:clang:9.3:9.0
 ARCHS := armv7
 PACKAGE_FORMAT := ipa
 FINALPACKAGE := 1
+# The SDK's private frameworks have a WebKit without headers, which Theos would find first. We use none of them.
+TARGET_PRIVATE_FRAMEWORK_PATH = $(SYSROOT)/System/Library/Frameworks
 
 include $(THEOS)/makefiles/common.mk
 
