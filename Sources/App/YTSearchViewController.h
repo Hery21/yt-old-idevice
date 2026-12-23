@@ -1,5 +1,5 @@
-#import <UIKit/UIKit.h>
+#import "YTVideoListViewController.h"
 
-/// The first screen: a search bar above a grid of videos. A pasted YouTube link opens its video.
-@interface YTSearchViewController : UICollectionViewController
+/// A search bar above the videos it finds. A pasted YouTube link opens its video.
+@interface YTSearchViewController : YTVideoListViewController
 @end

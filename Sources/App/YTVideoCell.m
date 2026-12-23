@@ -1,7 +1,9 @@
 #import "YTVideoCell.h"
 
+#import "YTSettings.h"
 #import "YTThumbnailView.h"
 #import "YTVideo.h"
+#import "YTVideoPage.h"
 
 static const CGFloat TextHeight = 84;
 
@@ -23,7 +25,7 @@ static const CGFloat TextHeight = 84;
     if (!self) return nil;
 
     _thumbnailView = [[YTThumbnailView alloc] init];
-    _thumbnailView.backgroundColor = [UIColor colorWithWhite:0.9 alpha:1];
+    _thumbnailView.backgroundColor = YTPlaceholderColor();
 
     _lengthLabel = [[UILabel alloc] init];
     _lengthLabel.font = [UIFont boldSystemFontOfSize:12];
@@ -33,24 +35,35 @@ static const CGFloat TextHeight = 84;
 
     _titleLabel = [[UILabel alloc] init];
     _titleLabel.font = [UIFont systemFontOfSize:15];
+    _titleLabel.textColor = YTTextColor();
     _titleLabel.numberOfLines = 2;
 
     _detailsLabel = [[UILabel alloc] init];
     _detailsLabel.font = [UIFont systemFontOfSize:12];
-    _detailsLabel.textColor = [UIColor grayColor];
+    _detailsLabel.textColor = YTSecondaryTextColor();
     _detailsLabel.numberOfLines = 2;
 
     for (UIView *view in @[ _thumbnailView, _lengthLabel, _titleLabel, _detailsLabel ]) [self.contentView addSubview:view];
     return self;
 }
 
-- (void)setVideo:(YTVideo *)video {
-    _video = video;
-    self.thumbnailView.imageURL = [video thumbnailURL];
-    self.lengthLabel.text = video.length;
-    self.lengthLabel.hidden = !video.length;
-    self.titleLabel.text = video.title;
-    self.detailsLabel.text = [@[ video.channel ?: @"", video.details ?: @"" ] componentsJoinedByString:@"\n"];
+- (void)showVideo:(YTVideo *)video {
+    [self showPicture:[video thumbnailURL]
+                badge:video.length
+                title:video.title
+              details:[@[ video.channel ?: @"", video.details ?: @"" ] componentsJoinedByString:@"\n"]];
+}
+
+- (void)showPlaylist:(YTPlaylist *)playlist {
+    [self showPicture:playlist.thumbnailURL badge:@"Playlist" title:playlist.title details:nil];
+}
+
+- (void)showPicture:(NSURL *)picture badge:(NSString *)badge title:(NSString *)title details:(NSString *)details {
+    self.thumbnailView.imageURL = picture;
+    self.lengthLabel.text = badge;
+    self.lengthLabel.hidden = !badge;
+    self.titleLabel.text = title;
+    self.detailsLabel.text = details;
     [self setNeedsLayout];
 }
 

@@ -1,9 +1,10 @@
 #import <UIKit/UIKit.h>
 
-@class YTVideo;
+@class YTPlaylist, YTVideo;
 
-/// A video in a grid: picture with its length, title, channel and details.
+/// A video or a playlist in a grid: picture, length, title, channel and details.
 @interface YTVideoCell : UICollectionViewCell
-@property (nonatomic, strong) YTVideo *video;
 + (CGFloat)heightForWidth:(CGFloat)width;
+- (void)showVideo:(YTVideo *)video;
+- (void)showPlaylist:(YTPlaylist *)playlist;
 @end

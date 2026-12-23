@@ -2,8 +2,8 @@
 
 @class YTVideo;
 
-/// Plays a video. The title and the quality switch are below it in portrait;
-/// in landscape the picture takes all the space. "Log" shows what the player is doing.
+/// Plays videos one after another. In portrait the details and related videos are below the picture;
+/// in landscape the picture takes all the space.
 @interface YTWatchViewController : UIViewController
-- (instancetype)initWithVideo:(YTVideo *)video;
+- (instancetype)initWithVideos:(NSArray<YTVideo *> *)videos startingAt:(NSUInteger)index;
 @end
