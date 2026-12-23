@@ -50,6 +50,57 @@ static void ReadsTheNextPage(void) {
     YTAssertEqual([last continuation], nil);
 }
 
+static void ReadsOtherKindsOfLists(void) {
+    // Playlists, related videos and the desktop site use other names for the same things.
+    for (NSString *kind in @[ @"videoRenderer", @"compactVideoRenderer", @"playlistVideoRenderer", @"gridVideoRenderer" ]) {
+        YTVideo *video = [[Page([NSString stringWithFormat:
+            @"{\"a\":[{\"%@\":{\"videoId\":\"x\",\"title\":{\"simpleText\":\"Buck\"},\"lengthText\":{\"simpleText\":\"1:02\"},"
+            @"\"viewCountText\":{\"simpleText\":\"5 views\"},\"shortBylineText\":{\"runs\":[{\"text\":\"Blender\"}]}}}]}", kind]) videos] firstObject];
+        YTAssertEqual([video videoID], @"x");
+        YTAssertEqual([video title], @"Buck");
+        YTAssertEqual([video length], @"1:02");
+        YTAssertEqual([video details], @"5 views");
+        YTAssertEqual([video channel], @"Blender");
+    }
+}
+
+static NSString *Lockup(NSString *type, NSString *contentID, NSString *image) {
+    return [NSString stringWithFormat:
+        @"{\"lockupViewModel\":{\"contentType\":\"LOCKUP_CONTENT_TYPE_%@\",\"contentId\":\"%@\",\"contentImage\":%@,"
+        @"\"metadata\":{\"lockupMetadataViewModel\":{\"title\":{\"content\":\"Buck\"},\"metadata\":{\"contentMetadataViewModel\":{\"metadataRows\":["
+        @"{\"metadataParts\":[{\"text\":{\"content\":\"Blender\",\"commandRuns\":[{\"onTap\":{\"innertubeCommand\":{\"browseEndpoint\":{\"browseId\":\"UC1\"}}}}]}}]},"
+        @"{\"metadataParts\":[{\"text\":{\"content\":\"9M views\"}},{\"text\":{\"content\":\"18 years ago\"}}]}]}}}}}}", type, contentID, image];
+}
+
+static void ReadsTheNewerListFormat(void) {
+    NSString *image = @"{\"thumbnailViewModel\":{\"overlays\":[{\"thumbnailBottomOverlayViewModel\":{\"badges\":["
+                      @"{\"thumbnailBadgeViewModel\":{\"text\":\"9:57\"}}]}}]}}";
+    YTVideo *video = [[Page([NSString stringWithFormat:@"{\"a\":[%@]}", Lockup(@"VIDEO", @"x", image)]) videos] firstObject];
+    YTAssertEqual([video videoID], @"x");
+    YTAssertEqual([video title], @"Buck");
+    YTAssertEqual([video channel], @"Blender");
+    YTAssertEqual([video channelID], @"UC1");
+    YTAssertEqual([video length], @"9:57");
+    YTAssertEqual([video details], @"9M views · 18 years ago");
+}
+
+static void ReadsPlaylistsApartFromVideos(void) {
+    NSString *image = @"{\"collectionThumbnailViewModel\":{\"primaryThumbnail\":{\"thumbnailViewModel\":{\"image\":{\"sources\":["
+                      @"{\"url\":\"https://i.test/pl.jpg\"}]}}}}}";
+    YTVideoPage *page = Page([NSString stringWithFormat:@"{\"a\":[%@,%@,{\"compactPlaylistRenderer\":{\"playlistId\":\"PL2\","
+                                                        @"\"title\":{\"simpleText\":\"Old\"},\"thumbnail\":{\"thumbnails\":[{\"url\":\"https://i.test/2.jpg\"}]}}}]}",
+                                                        Lockup(@"PLAYLIST", @"PL1", image), Lockup(@"ALBUM", @"no", @"{}")]);
+    YTAssertEqual([page videos], @[]);
+    NSArray *expected = @[ @"PL1", @"PL2" ];
+    YTAssertEqual([[page playlists] valueForKey:@"playlistID"], expected);
+    YTPlaylist *first = [[page playlists] firstObject];
+    YTAssertEqual([first title], @"Buck");
+    YTAssertEqual([[first thumbnailURL] absoluteString], @"https://i.test/pl.jpg");
+    YTPlaylist *second = [[page playlists] lastObject];
+    YTAssertEqual([second title], @"Old");
+    YTAssertEqual([[second thumbnailURL] absoluteString], @"https://i.test/2.jpg");
+}
+
 static void ToleratesMissingDetails(void) {
     YTVideo *live = [[Page(@"{\"a\":[{\"videoWithContextRenderer\":{\"videoId\":\"live\","
                            @"\"shortViewCountText\":{\"runs\":[{\"text\":\"5 watching\"}]}}}]}") videos] firstObject];
@@ -79,6 +130,9 @@ void YTRunVideoPageTests(void) {
     ReadsVideosInOrder();
     ReadsWhatAListShowsOfAVideo();
     ReadsTheNextPage();
+    ReadsOtherKindsOfLists();
+    ReadsTheNewerListFormat();
+    ReadsPlaylistsApartFromVideos();
     ToleratesMissingDetails();
     SkipsWhatItCannotRead();
     TellsNoResultsFromABadReply();
