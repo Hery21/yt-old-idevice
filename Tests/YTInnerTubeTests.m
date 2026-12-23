@@ -39,6 +39,24 @@ static void PlayerRequestAcceptsContentWarnings(void) {
     YTAssert([body rangeOfString:@"\"racyCheckOk\":true"].location != NSNotFound);
 }
 
+static void SearchRequestAsksTheMobileSiteForVideos(void) {
+    NSURLRequest *request = YTSearchRequest(@"big \"buck\" bunny");
+    YTAssertEqual([[request URL] absoluteString], @"https://youtubei.googleapis.com/youtubei/v1/search?prettyPrint=false");
+    YTAssertEqual([request valueForHTTPHeaderField:@"X-YouTube-Client-Name"], @"2");
+    YTAssertEqual([Body(request) valueForKeyPath:@"context.client.clientName"], @"MWEB");
+    YTAssertEqual([Body(request) valueForKeyPath:@"context.client.deviceModel"], nil);
+    YTAssertEqual([Body(request) valueForKey:@"query"], @"big \"buck\" bunny");
+    YTAssertEqual([Body(request) valueForKey:@"params"], @"EgIQAQ==");
+}
+
+static void NextSearchPageRequestCarriesOnlyTheContinuation(void) {
+    NSURLRequest *request = YTNextSearchPageRequest(@"token");
+    YTAssertEqual([[request URL] path], @"/youtubei/v1/search");
+    YTAssertEqual([Body(request) valueForKeyPath:@"context.client.clientName"], @"MWEB");
+    YTAssertEqual([Body(request) valueForKey:@"continuation"], @"token");
+    YTAssertEqual([Body(request) valueForKey:@"query"], nil);
+}
+
 static void ReadsVisitorData(void) {
     NSError *error = nil;
     YTAssertEqual(YTVisitorDataFromReply(Data(@"{\"responseContext\":{\"visitorData\":\"abc%3D\"}}"), &error), @"abc%3D");
@@ -86,6 +104,8 @@ void YTRunInnerTubeTests(void) {
     VisitorRequestIdentifiesAsVisionOS();
     PlayerRequestCarriesVideoAndVisitor();
     PlayerRequestAcceptsContentWarnings();
+    SearchRequestAsksTheMobileSiteForVideos();
+    NextSearchPageRequestCarriesOnlyTheContinuation();
     ReadsVisitorData();
     ReadsPlaylistURL();
     ReportsWhyYouTubeRefusedAVideo();

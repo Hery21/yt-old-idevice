@@ -80,3 +80,11 @@ NSURL *YTPlaylistURLFromPlayerReply(NSData *reply, NSError **error) {
     if (!url) SetError(error, @"YouTube sent no HLS playlist");
     return url ? [NSURL URLWithString:url] : nil;
 }
+
+NSURLRequest *YTSearchRequest(NSString *query) {
+    return nil;
+}
+
+NSURLRequest *YTNextSearchPageRequest(NSString *continuation) {
+    return nil;
+}
