@@ -18,11 +18,11 @@ may change with its result.
 - [x] Core: InnerTube requests and replies
 - [x] Core: keep only the playlist variants the iPad can play
 - [x] App: play one fixed video, 720/1080 switch, on-screen log
-- [ ] Core: make `@(YES)` in the player request safe for the test runtime, and test that `contentCheckOk` and
+- [x] Core: make `@(YES)` in the player request safe for the test runtime, and test that `contentCheckOk` and
   `racyCheckOk` are sent as `true`
-- [ ] App: prefix log lines with `OT`, one log call per line, so the log can be read over USB
-- [ ] Core: `YTVideoIDFromText`, which finds the video ID in a pasted link or a bare ID
-- [ ] App: a text field to play any video, so the gate can be tested without rebuilding
+- [x] App: prefix log lines with `OT`, one log call per line, so the log can be read over USB
+- [x] Core: `YTVideoIDFromText`, which finds the video ID in a pasted link or a bare ID
+- [x] App: a text field to play any video, so the gate can be tested without rebuilding
 - [ ] **(iPad)** Install, and walk the M1 part of the checklist
 - [ ] **(iPad)** Try 10 ordinary videos for at least 3 minutes each: popular, small channel, music, 60 fps, long,
   "made for kids", dubbed, live. Record each result in the handoff

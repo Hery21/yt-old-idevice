@@ -4,11 +4,28 @@ Where the project stands, for whoever picks it up next. Tasks are in [plan.md](p
 
 ## Now (2026-12-23)
 
-**M1, version 0.1.0: built and tested on Linux, never run on the iPad.** The user could not test yet.
+**M1, version 0.2.0: built and tested on Linux, never run on the iPad.** The user could not test yet.
 
-**Next step:** the four small M1 tasks that need no iPad (safe `@(YES)`, `OT` log prefix, `YTVideoIDFromText`, text
-field). After that everything waits for the iPad: install, checklist, ten videos, then the gate. Do not start M2
-before the gate, because its result decides where the streams come from.
+**Next step: only the iPad tasks of M1 are left.** Install 0.2.0, walk the checklist, paste ten videos, write the results
+below, then decide the gate with the user. Do not start M2 before the gate, because its result decides where the
+streams come from.
+
+### Ten-video test
+
+Play each for at least 3 minutes. Choose real videos when testing and fill this in.
+
+| Kind | Video ID | Result |
+|---|---|---|
+| Popular | | |
+| Popular, over 1 hour | | |
+| Small channel | | |
+| Small channel, older | | |
+| Music video | | |
+| Music, "Topic" channel | | |
+| 60 fps | | |
+| Made for kids | | |
+| With dubbed audio (is the language right?) | | |
+| Live now | | |
 
 ## How the app works
 
@@ -39,7 +56,7 @@ smooth.
 - Details, SDK fixes and iOS 9 facts are in the user's
   [reader-ipad3](https://github.com/Hery21/reader-ipad3/blob/main/docs/environment.md) project. Its Theos already has
   the fixes. The same iPad is used by that project and by CTML-screen-extender.
-- Read the app's log over USB: `idevicesyslog --syslog-relay -m OldTube`. It replays recent history. Fetch crash
+- Read the app's log over USB: `idevicesyslog --syslog-relay -m 'OT '`. It replays recent history. Fetch crash
   reports with `idevicecrashreport -e -k <dir>`.
 - The user runs anything that needs `sudo`.
 - Prefers plain language, small steps and an honest list of what is unverified.
@@ -68,4 +85,5 @@ continue planning. If a tool call is blocked for this reason, do not work around
 
 ## Sessions
 
-- **2026-12-23** (cloud): analysed the IPAs and ytm-rs, built 0.1.0 test-first, moved to Theos, wrote this plan.
+- **2026-12-23** (cloud): analysed the IPAs and ytm-rs, built 0.1.0 test-first, moved to Theos, wrote this plan, then 0.2.0
+  with a link field and a log readable over USB.

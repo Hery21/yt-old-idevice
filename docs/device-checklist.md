@@ -16,4 +16,6 @@ Before starting: Carbon active since the last reboot, Wi-Fi on.
 - ☐ At 720 the picture size becomes 1280 pixels wide
 - ☐ At 1080 the picture size becomes 1920 pixels wide
 - ☐ At 1080, dropped frames stay near 0 (note the number)
+- ☐ A pasted link plays; nonsense text gives a message; the keyboard hides after Go
+- ☐ `idevicesyslog --syslog-relay -m 'OT '` shows the log on the PC
 - ☐ Rotating keeps playing and the layout fits

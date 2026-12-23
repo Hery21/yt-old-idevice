@@ -2,8 +2,8 @@
 
 A YouTube player for 32-bit iPads on iOS 9, such as the iPad 3. It needs a jailbreak.
 
-Version 0.1 is a proof of playback: it plays one fixed video at up to 720p or 1080p and logs
-each step on screen.
+Version 0.2 is a proof of playback: it plays a video from a pasted link at up to 720p or 1080p
+and logs each step on screen.
 
 ## How it works
 
