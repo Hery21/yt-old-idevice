@@ -30,7 +30,10 @@ When needed: [docs/device-checklist.md](docs/device-checklist.md) (what was seen
 - **Core and app:** logic goes in `Sources/Core` (Foundation only, tested on Linux). `Sources/App` stays thin and is
   checked on the iPad. Core code must also work without ARC, blocks or subscripts: see "Core rules" in the plan.
 - **Ponytail:** the least code that fully works. Platform features first, no dependencies, nothing speculative.
-- **Commits:** small, one behaviour each, `feat:`, `fix:`, `refactor:`, `test:` or `docs:`.
+- **Conventions:** follow best practice and Apple's Objective-C naming, match the code around you, and format by
+  `.clang-format`. Clear names before comments; a comment says why, not what.
+- **Commits:** often, each time one behaviour is done. Small, with a meaningful message: `feat:`, `fix:`, `refactor:`,
+  `test:` or `docs:`.
 - **Be exact about proof:** say "built and tested" or "seen working on the iPad", never one for the other.
 - **YouTube says no:** ask once, then use its embedded player. No PoToken, cookies, other clients or repeated tries.
 - **Nothing is removed on a guess:** first find out, from the log or the user, which part is in use.
